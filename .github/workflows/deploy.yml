@@ -1,0 +1,47 @@
+name: Deploy fix.pinda.kr
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-fix-pinda
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build static pages
+        run: node scripts/build.mjs
+
+      - name: Check build output & schema
+        run: |
+          node scripts/check-dist.mjs
+          node scripts/check-schema.mjs
+
+      - name: Deploy to Cloudflare Workers
+        run: npx --yes wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Smoke test
+        run: |
+          sleep 8
+          for u in / /guides /category/window /partner /sitemap.xml; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://fix.pinda.kr$u")
+            echo "$u $code"
+            [ "$code" = "200" ] || exit 1
+          done

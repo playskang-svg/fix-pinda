@@ -1,0 +1,26 @@
+{
+  "_note": "지역별 업체 추천(네이버 플레이스 공개 리뷰 정리). 데이터는 content/local/{city}/{service}.json, 규격 docs/LOCAL_SPEC.md, 검사 scripts/validate-local.mjs. 데이터 파일이 있는 조합만 페이지가 생긴다.",
+  "cities": {
+    "cheonan": { "name": "천안", "full": "충남 천안시", "areas": "동남구·서북구" },
+    "asan": { "name": "아산", "full": "충남 아산시", "areas": "온양·배방·탕정 등" },
+    "sejong": { "name": "세종", "full": "세종특별자치시", "areas": "신도심·조치원 등" },
+    "pyeongtaek": { "name": "평택", "full": "경기 평택시", "areas": "평택·송탄·안중 등" }
+  },
+  "services": {
+    "curtain": { "name": "커튼·블라인드 설치", "query": "커튼 블라인드", "soomgo": "블라인드-커튼-설치-수리", "guides": ["gypsum-board-curtain-rod", "concrete-curtain-rail", "blind-install", "no-drill-curtain-bracket"] },
+    "screen": { "name": "방충망 설치·교체", "query": "방충망", "soomgo": "방충망-설치-수리", "guides": ["roll-screen-install", "window-screen-mesh-replace"] },
+    "door": { "name": "문·도어 수리", "query": "문수리", "soomgo": "문-설치-수리", "guides": ["door-handle-replace", "door-hinge-replace", "door-closer-adjust", "door-bottom-draft-stopper"] },
+    "window": { "name": "창호·샷시 수리", "query": "샷시 수리", "soomgo": "창문-설치-수리", "guides": ["window-roller-replace", "window-frame-weatherstrip", "louver-window-draft", "window-bubble-wrap", "windproof-vinyl", "window-insulation-film"] },
+    "handyman": { "name": "집수리·생활 수리", "query": "집수리", "soomgo": "집-수리", "guides": ["wall-tv-cable-hide", "floating-shelf-install", "system-hanger-install", "toilet-seat-replace", "floor-dent-repair", "dishwasher-kickplate-cut"] },
+    "film": { "name": "인테리어 필름", "query": "인테리어필름", "soomgo": "인테리어-필름-시공", "guides": ["door-sheet-film"] },
+    "mold": { "name": "곰팡이·결로·단열", "query": "곰팡이 결로 단열", "soomgo": "곰팡이-제거", "guides": ["anti-condensation-paint", "foam-brick-insulation"] },
+    "boiler": { "name": "보일러 수리", "query": "보일러 수리", "soomgo": "보일러-설치-수리", "guides": ["boiler-manifold-air-bleed", "pipe-heat-cable"] },
+    "plumbing": { "name": "수도·수전 설비", "query": "수도 설비", "soomgo": "수도-설치-수리", "guides": ["filter-shower-head-replace", "wall-shower-faucet-replace", "basin-faucet-replace", "basin-popup-ptrap", "bidet-install", "toilet-tank-parts", "washing-machine-faucet", "kitchen-faucet-replace", "drain-odor-trap"] },
+    "drain": { "name": "하수구·변기 막힘", "query": "하수구 막힘", "soomgo": "하수구-청소", "guides": ["clogged-drain", "toilet-clog"] },
+    "caulk": { "name": "욕실 실리콘·줄눈", "query": "줄눈 시공", "soomgo": "줄눈-시공", "guides": ["bathroom-silicone-redo", "tile-grout-redo"] },
+    "electric": { "name": "전기·조명 공사", "query": "전기 공사", "soomgo": "전기-배선-설치-수리", "guides": ["led-ceiling-light-replace", "pendant-light-install", "entrance-sensor-light", "outlet-switch-cover-replace", "intercom-replace", "sink-t5-indirect-light", "induction-direct-wiring", "bathroom-fan-replace"] },
+    "doorlock": { "name": "도어락·열쇠", "query": "도어락", "soomgo": "열쇠-도어락-설치-수리", "guides": ["digital-door-lock-install"] },
+    "aircon": { "name": "에어컨 설치·배관", "query": "에어컨 설치", "soomgo": "에어컨-설치-수리", "guides": ["aircon-pipe-finish"] }
+  },
+  "exclude": ["수리위키", "suriwiki", "배터리콜", "batterycall"]
+}

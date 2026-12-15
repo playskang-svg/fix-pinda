@@ -1,0 +1,12 @@
+{
+  "name": "fix-pinda",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-guide.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check-dist.mjs && node scripts/check-schema.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs 8787",
+    "deploy": "node scripts/build.mjs && npx wrangler deploy"
+  }
+}
