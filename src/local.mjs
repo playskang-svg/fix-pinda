@@ -175,6 +175,7 @@ ${crumbsHtml(crumbs)}
 </li>`;
   }).join('')}</ul>
 <p class="adn">각 시공별 빠른 무료 견적 버튼을 누르면 외부 견적 비교 서비스의 해당 시공 페이지로 이동하며, 견적 요청 시 수리핀다가 제휴 수수료를 받을 수 있어요.</p>
+${(() => { const seen = new Set(); const gs = order.flatMap((k) => L.cfg.services[k].guides || []).filter((s) => !seen.has(s) && seen.add(s)).map((s) => S.bySlug[s]).filter(Boolean).slice(0, 6); return gs.length ? `<section class="related" aria-labelledby="city-g-h"><h2 id="city-g-h">업체 부르기 전에, 직접 해 볼 수 있는 작업</h2><ul class="glist">${gs.map((g) => guideCard(g, S)).join('')}</ul></section>` : ''; })()}
 <nav class="other" aria-label="다른 지역"><h2>다른 지역</h2><ul class="chips">${Object.entries(L.cfg.cities).filter(([k]) => k !== city && cityHas(L, k)).map(([k, x]) => `<li><a href="/local/${k}">${esc(x.name)}</a></li>`).join('') || '<li>차례로 정리하고 있어요</li>'}</ul></nav>
 </div></div>`;
   return { path, title, description, jsonld: simpleGraph({ path, title, description, crumbs, type: 'CollectionPage' }), body };
