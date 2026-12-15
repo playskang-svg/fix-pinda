@@ -64,9 +64,20 @@ function isatipsUrl(path, g, phaseKey) {
 }
 
 function relatedGuides(g, S, n = 6) {
-  const others = S.guides.filter((x) => x.slug !== g.slug);
-  const score = (x) => (x.category === g.category ? 2 : 0) + (x.moving_phase === g.moving_phase ? 1 : 0) - Math.abs(x.difficulty - g.difficulty) * 0.1;
-  return others.map((x) => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, n).map((a) => a[1]);
+  // 관련성 점수만으로 고르면 앞쪽 가이드에만 링크가 몰린다(실측 가이드 간 인링크 1~12개).
+  // 전체 가이드를 한 번에 배정하며 이미 많이 링크된 가이드에 감점을 줘 고르게 나눈다.
+  if (!S._related) {
+    const inlinks = {};
+    S._related = {};
+    for (const src of S.guides) {
+      const score = (x) => (x.category === src.category ? 2 : 0) + (x.moving_phase === src.moving_phase ? 1 : 0) - Math.abs(x.difficulty - src.difficulty) * 0.1 - (inlinks[x.slug] || 0) * 0.35;
+      const picked = S.guides.filter((x) => x.slug !== src.slug)
+        .map((x) => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 6).map((a) => a[1]);
+      for (const x of picked) inlinks[x.slug] = (inlinks[x.slug] || 0) + 1;
+      S._related[src.slug] = picked;
+    }
+  }
+  return (S._related[g.slug] || []).slice(0, n);
 }
 
 function gearSection(g, S) {
