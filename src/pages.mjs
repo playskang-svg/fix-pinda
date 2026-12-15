@@ -38,7 +38,7 @@ export function guideCard(g, S, { showCat = true, showQuote = false } = {}) {
   const hint = cardHint(g);
   // 수익 우선순위: 쿠팡파트너스(준비물) 주수입, 견적 등 부수입은 아래 보조 배치. 난이도 5는 구매 링크 제외.
   const gearBtn = g.difficulty < 5
-    ? `<a class="gc-qbtn" style="background:var(--brand-l);border-color:var(--brand-m);color:var(--brand-d)" href="/guide/${g.slug}#gear" data-aff="coupang" data-pos="card-gear">준비물 규격·쿠팡 가격 보기 →</a>`
+    ? `<a class="gc-qbtn" style="background:var(--brand-l);border-color:var(--brand-m);color:var(--brand-d)" href="/guide/${g.slug}#gear" data-aff="coupang" data-pos="card-gear">준비물 목록보기 →</a>`
     : '';
   const qBtn = showQuote
     ? `<a class="gc-qbtn" href="${esc(quoteLink(g.soomgo, 'fix_card_' + g.slug))}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="card-direct">${esc(g.keyword)} 빠른 무료 견적 →</a>`
@@ -145,7 +145,7 @@ export function guidePage(g, S) {
 
   const cta = g.difficulty >= 5
     ? `<a class="btn btn-pro" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">전문가 무료 견적 빠르게 받기</a>`
-    : `<a class="btn btn-buy" href="#gear" data-aff="coupang" data-pos="top-gear">준비물 규격·쿠팡 가격 보기</a><a class="btn btn-ghost" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">맡기면 얼마? 무료 견적</a>`;
+    : `<a class="btn btn-buy" href="#gear" data-aff="coupang" data-pos="top-gear">준비물 목록보기</a><a class="btn btn-ghost" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">맡기면 얼마? 무료 견적</a>`;
 
   const video = y && y.video_id ? `<section id="video" aria-labelledby="video-h">
 <h2 id="video-h">영상으로 먼저 보기</h2>
