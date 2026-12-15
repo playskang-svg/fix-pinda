@@ -12,6 +12,8 @@ export const ICONS = {
   user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   alert: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   calendar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   play: '<svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.7C55.2.3 34 .3 34 .3S12.8.3 7.5 1.7a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6c5.3 1.4 26.5 1.4 26.5 1.4s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#E11D2B"/><path d="M27 34l18-10-18-10z" fill="#fff"/></svg>',
 };
 
@@ -72,24 +74,53 @@ ${footer()}
 }
 
 function header(path) {
-  const nav = [
+  const catNav = [
     ['/category/window', '창호·채광'],
     ['/category/insulation', '단열·방풍'],
     ['/category/bathroom', '욕실·배관'],
     ['/category/electric', '전기·조명'],
+  ];
+  const utilNav = [
     ['/phase/d-7-empty', '이사 전 공실'],
     ['/phase/season-winter', '겨울 대비'],
     ['/guides', '전체 가이드'],
+    ['/local/cheonan', '우리 동네 업체'],
   ];
+  const infoNav = [
+    ['/partner', '제휴·광고 문의'],
+    ['/about', '수리핀다 소개·작성 기준'],
+  ];
+  const link = ([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<header class="site-head">
 <div class="wrap head-row">
 <a class="logo" href="/" aria-label="수리핀다 홈"><span class="logo-mark">${ICONS.wrench}</span><span class="logo-text">수리핀다</span><span class="logo-sub">셀프시공 가이드</span></a>
+<div class="head-actions">
 <a class="head-partner" href="/partner">제휴문의</a>
+<button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="전체 메뉴 열기">${ICONS.menu}<span class="menu-btn-txt">메뉴</span></button>
 </div>
-<nav class="wrap head-nav" aria-label="주요 메뉴">
-${nav.map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+</div>
+</header>
+<div class="nav-drawer" id="site-menu" hidden>
+<div class="nav-backdrop" data-menu-close></div>
+<nav class="nav-panel" aria-label="주요 메뉴">
+<div class="nav-panel-head">
+<strong>메뉴</strong>
+<button type="button" class="nav-close" data-menu-close aria-label="메뉴 닫기">${ICONS.close}</button>
+</div>
+<div class="nav-group">
+<p class="nav-label">분야별 가이드</p>
+<div class="nav-links">${catNav.map(link).join('')}</div>
+</div>
+<div class="nav-group">
+<p class="nav-label">시점별·전체</p>
+<div class="nav-links">${utilNav.map(link).join('')}</div>
+</div>
+<div class="nav-group">
+<p class="nav-label">안내</p>
+<div class="nav-links">${infoNav.map(link).join('')}</div>
+</div>
 </nav>
-</header>`;
+</div>`;
 }
 
 function footer() {

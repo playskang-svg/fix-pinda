@@ -8,6 +8,46 @@
   var article = document.querySelector('article.guide');
   var slug = article ? article.getAttribute('data-slug') : '';
 
+  // 0-0) 상단 햄버거 메뉴 드로어
+  var menuBtn = document.getElementById('menu-btn');
+  var menuDrawer = document.getElementById('site-menu');
+  if (menuBtn && menuDrawer) {
+    var setMenu = function (open) {
+      menuDrawer.hidden = !open;
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? '전체 메뉴 닫기' : '전체 메뉴 열기');
+      document.body.classList.toggle('menu-open', open);
+    };
+    menuBtn.addEventListener('click', function () {
+      setMenu(menuDrawer.hidden);
+    });
+    menuDrawer.querySelectorAll('[data-menu-close], .nav-links a').forEach(function (el) {
+      el.addEventListener('click', function () { setMenu(false); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menuDrawer.hidden) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+  }
+
+  // 0-1) 이미지 카드 "더보기 / 접기" 토글
+  document.querySelectorAll('[data-more-btn]').forEach(function (btn) {
+    var key = btn.getAttribute('data-more-btn');
+    var items = document.querySelectorAll('[data-more-item="' + key + '"]');
+    if (!items.length) { btn.hidden = true; return; }
+    var openLabel = btn.getAttribute('data-label') || btn.textContent;
+    var closeLabel = btn.getAttribute('data-close') || '접기';
+    btn.addEventListener('click', function () {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      var next = !expanded;
+      items.forEach(function (el) { el.hidden = !next; });
+      btn.setAttribute('aria-expanded', String(next));
+      btn.textContent = next ? closeLabel : openLabel;
+    });
+  });
+
   // 0) gajun.kr식 시공별 그룹 탭 전환
   document.querySelectorAll('[data-gt]').forEach(function (t) {
     var id = t.getAttribute('data-gt');

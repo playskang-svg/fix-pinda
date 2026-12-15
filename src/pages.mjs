@@ -360,11 +360,12 @@ export function homePage(S) {
     { href: '/category/bathroom', bg: '#e9f8f1', small: `가이드 ${S.guides.filter((g) => g.category === 'bathroom').length}편`, title: '욕실·수전·배관<br>실리콘·줄눈·수전', cta: '난이도별 보기 ›', imgs: CAT_MEDIA.bathroom.stack },
     { href: '/category/electric', bg: '#f1edff', small: `가이드 ${S.guides.filter((g) => g.category === 'electric').length}편`, title: '전기·조명·디지털<br>방등·도어락·가전', cta: '안전 기준 보기 ›', imgs: CAT_MEDIA.electric.stack },
   ];
-  const banners = bannerDefs.map((b, i) => `<a class="bn" href="${b.href}" style="background:${b.bg}">
+  const bannerInitial = 2;
+  const banners = bannerDefs.map((b, i) => `<a class="bn" href="${b.href}" style="background:${b.bg}"${i >= bannerInitial ? ' data-more-item="home-banner" hidden' : ''}>
 <span class="bt"><small>${esc(b.small)}</small><b>${b.title}</b><em>${esc(b.cta)}</em></span>
-<span class="bimg">${b.imgs.map((src, j) => `<img src="${src}" alt="" width="${j === 0 ? 112 : 82}" height="${j === 0 ? 112 : 82}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async">`).join('')}</span>
-<span class="bno">${i + 1} / ${bannerDefs.length}</span>
+<span class="bimg">${b.imgs.map((src, j) => `<img src="${src}" alt="" width="${j === 0 ? 112 : 82}" height="${j === 0 ? 112 : 82}" loading="${i < bannerInitial ? 'eager' : 'lazy'}" decoding="async">`).join('')}</span>
 </a>`).join('');
+  const bannerRest = Math.max(0, bannerDefs.length - bannerInitial);
 
   // 2) gajun.kr식 시공별 아이콘 카드 그리드 (그룹 탭 포함)
   const svcGroups = [
@@ -377,12 +378,14 @@ export function homePage(S) {
   const groupTabs = `<div class="gtabs" role="tablist" data-gt="home-svc">${svcGroups.map((g, i) => `<button type="button" role="tab" data-g="${g.key}"${i === 0 ? ' class="on" aria-selected="true"' : ' aria-selected="false"'}>${esc(g.name)}</button>`).join('')}</div>`;
   const gridPanes = svcGroups.map((g, i) => `<div class="cgrid" data-gp="home-svc" data-g="${g.key}"${i > 0 ? ' hidden' : ''}>${g.items.map((s) => serviceIconCard(s, 'fix_home_ico')).join('')}<a class="cico all" href="/guides"><span class="ci"><b>+</b></span><span class="cn">가이드 전체</span></a></div>`).join('');
 
-  // 3) 가로 스크롤 인기 셀프시공 픽(.hscroll .pk)
-  const pickCards = popularPicks.map((g) => {
+  // 3) 인기 셀프시공 픽(.pkgrid .pk) — 4개 기본 노출 + 더보기 토글
+  const pickInitial = 4;
+  const pickCards = popularPicks.map((g, i) => {
     const th = guideThumb(g, S);
     const refAttr = th.external ? ' referrerpolicy="no-referrer"' : '';
-    return `<a class="pk" href="/guide/${g.slug}"><span class="pki${th.isPhoto ? ' photo' : ''}"><img src="${esc(th.src)}" alt="${esc(g.h1)}" width="150" height="150" loading="lazy" decoding="async"${refAttr}></span><b>${esc(g.keyword)}</b><span>셀프 약 ${manwon(g.material_cost_est)} · 업체 ${manwon(g.pro_cost.min)}~</span></a>`;
+    return `<a class="pk" href="/guide/${g.slug}"${i >= pickInitial ? ' data-more-item="home-picks" hidden' : ''}><span class="pki${th.isPhoto ? ' photo' : ''}"><img src="${esc(th.src)}" alt="${esc(g.h1)}" width="150" height="150" loading="lazy" decoding="async"${refAttr}></span><b>${esc(g.keyword)}</b><span>셀프 약 ${manwon(g.material_cost_est)} · 업체 ${manwon(g.pro_cost.min)}~</span></a>`;
   }).join('');
+  const pickRest = Math.max(0, popularPicks.length - pickInitial);
 
   // 4) 4대 분야 비주얼 이미지 카드(.cat-cards)
   const catCards = Object.entries(S.cats).map(([k, c]) => {
@@ -426,14 +429,16 @@ export function homePage(S) {
 <section class="banner" aria-label="주요 분야 추천">
 <div class="wrap">
 <div class="btrack">${banners}</div>
+${bannerRest ? `<div class="more-wrap"><button type="button" class="more-btn" data-more-btn="home-banner" data-label="주요 분야 추천 더보기 (+${bannerRest})" data-close="접기" aria-expanded="false">주요 분야 추천 더보기 (+${bannerRest})</button></div>` : ''}
 </div>
 </section>
 
 <section class="hsec" id="picks" aria-labelledby="pk-h">
 <div class="wrap">
-<div class="sh"><h2 id="pk-h">지금 많이 찾는 셀프시공 픽</h2><a href="/guides">더보기 ›</a></div>
+<div class="sh"><h2 id="pk-h">지금 많이 찾는 셀프시공 픽</h2><a href="/guides">전체 보기 ›</a></div>
 <p class="shs">셀프 재료비와 업체 출장비를 바로 비교할 수 있는 인기 작업 10가지</p>
-<div class="hscroll">${pickCards}</div>
+<div class="pkgrid">${pickCards}</div>
+${pickRest ? `<div class="more-wrap"><button type="button" class="more-btn" data-more-btn="home-picks" data-label="인기 셀프시공 더보기 (+${pickRest})" data-close="접기" aria-expanded="false">인기 셀프시공 더보기 (+${pickRest})</button></div>` : ''}
 </div>
 </section>
 
