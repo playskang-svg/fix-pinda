@@ -36,6 +36,10 @@ export function guideCard(g, S, { showCat = true, showQuote = false } = {}) {
   const badgeCls = g.difficulty >= 4 ? 'gc-badge hard' : 'gc-badge';
   const badgeTxt = g.difficulty >= 4 ? `난이도 ${g.difficulty} · 견적 권장` : `난이도 ${g.difficulty} · ${DIFF_LABEL[g.difficulty]}`;
   const hint = cardHint(g);
+  // 수익 우선순위: 쿠팡파트너스(준비물) 주수입, 견적 등 부수입은 아래 보조 배치. 난이도 5는 구매 링크 제외.
+  const gearBtn = g.difficulty < 5
+    ? `<a class="gc-qbtn" style="background:var(--brand-l);border-color:var(--brand-m);color:var(--brand-d)" href="/guide/${g.slug}#gear" data-aff="coupang" data-pos="card-gear">준비물 규격·쿠팡 가격 보기 →</a>`
+    : '';
   const qBtn = showQuote
     ? `<a class="gc-qbtn" href="${esc(quoteLink(g.soomgo, 'fix_card_' + g.slug))}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="card-direct">${esc(g.keyword)} 빠른 무료 견적 →</a>`
     : '';
@@ -47,7 +51,7 @@ ${showCat ? `<span class="gk">${esc(cat.name)}</span>` : ''}
 ${hint ? `<span class="ghint">${esc(hint)}</span>` : ''}
 <span class="gd-bar"><span class="gd-diy">셀프 약 ${manwon(g.material_cost_est)}</span><span class="gd-pro">업체 ${manwon(g.pro_cost.min)}~</span></span>
 </span>
-</a>${qBtn}</li>`;
+</a>${gearBtn}${qBtn}</li>`;
 }
 
 export function crumbsHtml(items) {
@@ -127,11 +131,10 @@ export function guidePage(g, S) {
   const y = g.youtube;
   const ret = ISATIPS.phaseReturn[g.moving_phase];
   const isaRel = (ISATIPS.related[g.slug] || []).filter((s) => ISATIPS.titles[s]);
-  const hard = g.difficulty >= 3;
 
-  const cta = hard
-    ? `<a class="btn btn-pro" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">전문가 무료 견적 빠르게 받기</a>${g.difficulty < 5 ? '<a class="btn btn-ghost" href="#gear">직접 할 준비물 보기</a>' : ''}`
-    : `<a class="btn btn-buy" href="#gear">준비물 규격 보기</a><a class="btn btn-pro" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">맡기면 얼마? 무료 견적</a>`;
+  const cta = g.difficulty >= 5
+    ? `<a class="btn btn-pro" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">전문가 무료 견적 빠르게 받기</a>`
+    : `<a class="btn btn-buy" href="#gear" data-aff="coupang" data-pos="top-gear">준비물 규격·쿠팡 가격 보기</a><a class="btn btn-ghost" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">맡기면 얼마? 무료 견적</a>`;
 
   const video = y && y.video_id ? `<section id="video" aria-labelledby="video-h">
 <h2 id="video-h">영상으로 먼저 보기</h2>
@@ -278,7 +281,7 @@ ${video}
 
 ${steps}
 
-${hard ? pro + gear : gear + pro}
+${g.difficulty >= 5 ? pro + gear : gear + pro}
 
 ${localGuideSection(g, S)}
 
@@ -292,8 +295,8 @@ ${sources}
 </div>
 </article>
 <div class="sticky" id="sticky" hidden>
-${g.difficulty < 5 ? '<a class="btn btn-buy" href="#gear">준비물 보기</a>' : ''}
-<a class="btn btn-pro" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="sticky">무료 견적 비교</a>
+${g.difficulty < 5 ? '<a class="btn btn-buy" href="#gear" data-aff="coupang" data-pos="sticky-gear">쿠팡 가격 보기</a>' : ''}
+<a class="btn ${g.difficulty < 5 ? 'btn-ghost' : 'btn-pro'}" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="sticky">무료 견적 비교</a>
 </div>`;
 
   return {
@@ -351,7 +354,7 @@ export function homePage(S) {
 
   // 1) gajun.kr식 상단 비주얼 배너 트랙 (5장)
   const bannerDefs = [
-    { href: '#quick-quote', bg: '#e8f1ff', small: '업체 비교 전 1분 확인', title: '시공별 빠른<br>무료 견적 비교', cta: '항목별 바로가기 ›', imgs: ['/img/cards/faucet.webp', '/img/cards/electric.webp', '/img/cards/silicone.webp'] },
+    { href: '#picks', bg: '#fff1e6', small: '규격 맞추고 가격 비교', title: '인기 셀프시공<br>준비물·쿠팡 가격', cta: '가이드별 바로가기 ›', imgs: ['/img/cards/faucet.webp', '/img/cards/electric.webp', '/img/cards/silicone.webp'] },
     { href: '/category/window', bg: '#fff1e6', small: `가이드 ${S.guides.filter((g) => g.category === 'window').length}편`, title: '창호·채광<br>커튼·방충망·문수리', cta: '셀프 vs 업체 보기 ›', imgs: CAT_MEDIA.window.stack },
     { href: '/category/insulation', bg: '#ffeceb', small: `겨울 필수 ${S.guides.filter((g) => g.category === 'insulation').length}편`, title: '단열·방풍·결로<br>외풍·보일러·동파', cta: '겨울 가이드 보기 ›', imgs: CAT_MEDIA.insulation.stack },
     { href: '/category/bathroom', bg: '#e9f8f1', small: `가이드 ${S.guides.filter((g) => g.category === 'bathroom').length}편`, title: '욕실·수전·배관<br>실리콘·줄눈·수전', cta: '난이도별 보기 ›', imgs: CAT_MEDIA.bathroom.stack },
@@ -406,9 +409,9 @@ export function homePage(S) {
 <div class="wrap">
 <div class="hero-top">
 <div>
-<p class="hero-kicker">셀프시공 가이드 ${S.guides.length}가지 · 시공별 무료 견적</p>
+<p class="hero-kicker">셀프시공 가이드 ${S.guides.length}가지 · 준비물 규격·쿠팡 가격</p>
 <h1>집수리, 직접 할까 맡길까?</h1>
-<p class="hero-lead">난이도와 셀프 재료비, 업체 비용을 한눈에 비교하고 필요한 시공은 바로 무료 견적까지 받아 보세요.</p>
+<p class="hero-lead">난이도와 셀프 재료비를 비교하고 규격 맞는 준비물을 먼저 확인하세요. 직접 하기 어려우면 무료 견적도 받을 수 있어요.</p>
 </div>
 <div class="search" role="search">
 <label for="q" class="sr-only">가이드 검색</label>
@@ -426,6 +429,14 @@ export function homePage(S) {
 </div>
 </section>
 
+<section class="hsec" id="picks" aria-labelledby="pk-h">
+<div class="wrap">
+<div class="sh"><h2 id="pk-h">지금 많이 찾는 셀프시공 픽</h2><a href="/guides">더보기 ›</a></div>
+<p class="shs">셀프 재료비와 업체 출장비를 바로 비교할 수 있는 인기 작업 10가지</p>
+<div class="hscroll">${pickCards}</div>
+</div>
+</section>
+
 <section id="quick-quote" class="hsec" aria-labelledby="qq-h">
 <div class="wrap">
 <div class="sh"><h2 id="qq-h">시공별 빠른 무료 견적 바로가기</h2><a href="/guides">전체 가이드 ›</a></div>
@@ -433,14 +444,6 @@ export function homePage(S) {
 ${groupTabs}
 ${gridPanes}
 ${AD_QUOTE}
-</div>
-</section>
-
-<section class="hsec" aria-labelledby="pk-h">
-<div class="wrap">
-<div class="sh"><h2 id="pk-h">지금 많이 찾는 셀프시공 픽</h2><a href="/guides">더보기 ›</a></div>
-<p class="shs">셀프 재료비와 업체 출장비를 바로 비교할 수 있는 인기 작업 10가지</p>
-<div class="hscroll">${pickCards}</div>
 </div>
 </section>
 
@@ -560,6 +563,10 @@ ${crumbsHtml(crumbs)}
 </header>
 ${ctabs}
 
+${groups.map(([lo, hi, label]) => {
+    const gs = list.filter((g) => g.difficulty >= lo && g.difficulty <= hi);
+    return gs.length ? `<section class="hsec group"><div class="sh"><h2>${label} <small>${gs.length}</small></h2></div><ul class="glist">${gs.map((g) => guideCard(g, S, { showCat: false, showQuote: lo >= 4 })).join('')}</ul></section>` : '';
+  }).join('\n')}
 <section class="hsec" aria-labelledby="cat-q-h">
 <div class="sh"><h2 id="cat-q-h">${esc(c.name)} 시공별 빠른 무료 견적</h2></div>
 <p class="shs">지역 업체를 일일이 찾아 연락할 수도 있지만, <strong>필요한 시공 항목을 골라 여러 업체의 견적을 빠르게 받아보고 결정하는 것이 합리적이에요.</strong></p>
@@ -567,10 +574,6 @@ ${ctabs}
 ${AD_QUOTE}
 </section>
 
-${groups.map(([lo, hi, label]) => {
-    const gs = list.filter((g) => g.difficulty >= lo && g.difficulty <= hi);
-    return gs.length ? `<section class="hsec group"><div class="sh"><h2>${label} <small>${gs.length}</small></h2></div><ul class="glist">${gs.map((g) => guideCard(g, S, { showCat: false, showQuote: lo >= 4 })).join('')}</ul></section>` : '';
-  }).join('\n')}
 <aside class="cat-pro">
 <p><strong>직접 하기 어렵다면</strong> ${esc(c.name)} 작업은 한 번에 여러 업체 견적을 빠르게 받아보고 비교해 결정하는 것이 합리적이에요.</p>
 <a class="btn btn-pro" href="${esc(quote)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="category">전문가 무료 견적 비교하기</a>
