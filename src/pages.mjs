@@ -80,7 +80,7 @@ function relatedGuides(g, S, n = 6) {
   return (S._related[g.slug] || []).slice(0, n);
 }
 
-function gearSection(g, S) {
+function gearItems(g, S) {
   const items = [
     ...(g.materials || []).map((m) => ({ ...m, kind: m.required === false ? '선택 자재' : '필수 자재' })),
     ...(g.tools || []).map((m) => ({ ...m, kind: m.required === false ? '있으면 편한 공구' : '필수 공구' })),
@@ -91,6 +91,21 @@ function gearSection(g, S) {
     const L = S.coupang[String(it.coupang_query || '').trim()];
     if (!noLinks && L && L.short_link && !L.none) linked.push({ it, L }); else plain.push(it);
   }
+  return { linked, plain, noLinks };
+}
+
+// 상단·중단·결론 직전에 한 번씩만 쓰는 핵심 준비물 바로가기 (기존 발급 링크 재사용)
+function buyStrip(entry, pos, title) {
+  if (!entry) return '';
+  const { it, L } = entry;
+  return `<aside class="buy-strip" aria-label="${esc(title)}">
+<div class="buy-strip-txt"><p class="buy-strip-title">${esc(title)}</p><p class="buy-strip-item"><strong>${esc(it.name)}</strong>${it.spec ? ` <span>${esc(it.spec)}</span>` : ''}</p></div>
+<a class="btn btn-buy" href="${esc(L.short_link)}" rel="${REL_AFF}" target="_blank" data-aff="coupang" data-pos="${pos}" data-item="${esc(it.name)}">쿠팡에서 가격 보기</a>
+</aside>`;
+}
+
+function gearSection(g, S) {
+  const { linked, plain, noLinks } = gearItems(g, S);
   const card = ({ it, L }) => `<li class="gear-card">
 <img src="${esc(L.image)}" alt="${esc(it.name)} 예시 상품 사진" width="112" height="112" loading="lazy" decoding="async" referrerpolicy="no-referrer">
 <div class="gear-body">
@@ -143,9 +158,14 @@ export function guidePage(g, S) {
   const ret = ISATIPS.phaseReturn[g.moving_phase];
   const isaRel = (ISATIPS.related[g.slug] || []).filter((s) => ISATIPS.titles[s]);
 
+  const { linked: linkedGear } = gearItems(g, S);
+  const topGear = linkedGear.find(({ it }) => /필수/.test(it.kind)) || linkedGear[0] || null;
+  const midGear = linkedGear.find(({ it, L }) => /필수/.test(it.kind) && (!topGear || L.short_link !== topGear.L.short_link)) || topGear;
   const cta = g.difficulty >= 5
     ? `<a class="btn btn-pro" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">전문가 무료 견적 빠르게 받기</a>`
-    : `<a class="btn btn-buy" href="#gear" data-aff="coupang" data-pos="top-gear">준비물 목록보기</a><a class="btn btn-ghost" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">맡기면 얼마? 무료 견적</a>`;
+    : `${topGear ? `<a class="btn btn-buy" href="${esc(topGear.L.short_link)}" rel="${REL_AFF}" target="_blank" data-aff="coupang" data-pos="top-coupang" data-item="${esc(topGear.it.name)}">쿠팡에서 준비물 가격 보기</a>` : '<a class="btn btn-buy" href="#gear" data-pos="top-gear">준비물 목록보기</a>'}<a class="btn btn-ghost" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">맡기면 얼마? 무료 견적</a>`;
+  const midBuy = buyStrip(midGear, 'mid-coupang', '시작 전에 핵심 준비물부터 챙기세요');
+  const finalBuy = buyStrip(topGear, 'final-coupang', '직접 하기로 정했다면, 핵심 준비물부터');
 
   const video = y && y.video_id ? `<section id="video" aria-labelledby="video-h">
 <h2 id="video-h">영상으로 먼저 보기</h2>
@@ -277,6 +297,7 @@ ${save > 0 && g.difficulty <= 3 ? `<p class="save">공구가 있다면 업체 �
 <div class="decide-pro"><h3>맡기는 게 나은 경우</h3><ul>${(g.call_pro || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
 </div>
 <div class="cta-row">${cta}</div>
+${topGear ? '<p class="cta-sub"><a href="#gear">준비물 전체 목록 먼저 보기 ↓</a></p>' : ''}
 </section>
 
 <section class="intro" aria-label="들어가며">
@@ -290,6 +311,8 @@ ${flowHtml(g)}
 
 ${video}
 
+${midBuy}
+
 ${steps}
 
 ${g.difficulty >= 5 ? pro + gear : gear + pro}
@@ -297,6 +320,8 @@ ${g.difficulty >= 5 ? pro + gear : gear + pro}
 ${localGuideSection(g, S)}
 
 ${faq}
+
+${finalBuy}
 
 ${isa}
 
@@ -306,7 +331,7 @@ ${sources}
 </div>
 </article>
 <div class="sticky" id="sticky" hidden>
-${g.difficulty < 5 ? '<a class="btn btn-buy" href="#gear" data-aff="coupang" data-pos="sticky-gear">쿠팡 가격 보기</a>' : ''}
+${topGear ? `<a class="btn btn-buy" href="${esc(topGear.L.short_link)}" rel="${REL_AFF}" target="_blank" data-aff="coupang" data-pos="sticky-coupang" data-item="${esc(topGear.it.name)}">쿠팡 가격 보기</a>` : ''}
 <a class="btn ${g.difficulty < 5 ? 'btn-ghost' : 'btn-pro'}" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="sticky">무료 견적 비교</a>
 </div>`;
 
