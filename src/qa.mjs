@@ -1,6 +1,7 @@
 // 설치 Q&A 페이지(/qa/{slug}), 목록(/qa), 분야별 목록(/qa/topic/{key})
 // 원고: content/qa/{slug}.json (규격 docs/QA_SPEC.md, 검사 scripts/validate-qa.mjs)
 import { SITE, quoteLink, lpDeep, isQuoteHost } from './config.mjs';
+import { zipdocBanner, cleanBanner, pickClean } from './zipdoc.mjs';
 import { esc, manwon, krDate, readableParas, readableBullets } from './util.mjs';
 import { ICONS } from './layout.mjs';
 import { orgNode, websiteNode, breadcrumb } from './schema.mjs';
@@ -202,6 +203,8 @@ ${sections}
 ${steps}
 ${cautions}
 ${pro}
+${zipdocBanner('qa-' + q.slug)}
+${/청소|입주|이사/.test(q.question) ? cleanBanner('qa-' + q.slug, pickClean(q.slug)) : ''}
 ${faq}
 ${relGuides}
 ${relQa}

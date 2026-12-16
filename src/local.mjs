@@ -1,5 +1,6 @@
 // 지역별 시공 업체 추천(네이버 플레이스 공개 리뷰 정리): 가이드 하단 블록, /local/{city}, /local/{city}/{service}
 import { quoteLink } from './config.mjs';
+import { zipdocBanner, cleanBanner, pickClean } from './zipdoc.mjs';
 import { esc, krDate } from './util.mjs';
 import { ICONS } from './layout.mjs';
 import { simpleGraph } from './schema.mjs';
@@ -114,6 +115,7 @@ ${(d.tips || []).length ? `<section class="local-tips" aria-labelledby="tips-h">
 <a class="btn btn-pro" href="${esc(quoteBot)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="local">${esc(svc.name)} 무료 견적 비교하기</a>
 <p class="disc">외부 견적 비교 서비스로 이동해요. 이 링크로 요청하면 수리핀다가 제휴 수수료를 받을 수 있어요.</p>
 </aside>
+${['mold', 'caulk', 'handyman'].includes(svcKey) ? cleanBanner('local-' + city + '-' + svcKey, city === 'cheonan' ? pickClean(svcKey) : 'cleanmania', { kicker: c.name + ' 입주·이사청소도 견적 비교부터' }) : zipdocBanner('local-' + city + '-' + svcKey, { variant: 'card' })}
 ${guides.length ? `<section class="related" aria-labelledby="g-h"><h2 id="g-h">직접 해 볼 수 있는 작업</h2><ul class="glist">${guides.map((g) => guideCard(g, S)).join('')}</ul></section>` : ''}
 ${others.length ? `<nav class="other" aria-label="${esc(c.name)} 다른 분야"><h2>${esc(c.name)} 다른 분야 업체</h2><ul class="chips">${others.map((k) => `<li><a href="/local/${city}/${k}">${esc(L.cfg.services[k].name)}</a></li>`).join('')}</ul></nav>` : ''}
 <p class="upd">업체 정보가 바뀌었거나 틀렸다면 <a href="/partner?type=correction">알려 주세요</a>. ${esc(c.name)}에서 시공하는 업체라면 <a href="/partner?type=installer">소개 요청</a>도 받아요(대가가 있는 소개는 광고로 따로 표시해요).</p>

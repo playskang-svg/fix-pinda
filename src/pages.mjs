@@ -6,6 +6,7 @@ import { guideGraph, listGraph, homeGraph, simpleGraph } from './schema.mjs';
 import { localGuideSection } from './local.mjs';
 import { CAT_MEDIA, PHASE_MEDIA, SERVICE_CARDS, guideThumb, servicesForCategory } from './media.mjs';
 import { guideQaSection } from './qa.mjs';
+import { zipdocBanner, cleanBanner, pickClean } from './zipdoc.mjs';
 
 const REL_AFF = 'sponsored nofollow noopener';
 const AD_QUOTE = '<p class="adn">외부 견적 비교 서비스로 이동해요. 견적 요청은 무료이며, 이 링크로 요청하면 수리핀다가 제휴 수수료를 받을 수 있어요.</p>';
@@ -318,9 +319,13 @@ ${steps}
 
 ${g.difficulty >= 5 ? pro + gear : gear + pro}
 
+${zipdocBanner('guide-after-pro', { lead: `${esc(g.keyword)}만이 아니라 욕실·주방·바닥까지 함께 손볼 계획이면, 부분 시공을 따로 맡기기보다 인테리어 견적으로 한 번에 비교해 보는 편이 일정과 비용을 잡기 쉬워요.` })}
+
 ${localGuideSection(g, S)}
 
 ${faq}
+
+${['D-DAY_CLEAN', 'D-7_EMPTY'].includes(g.moving_phase) ? cleanBanner('guide-' + g.slug, pickClean(g.slug), { lead: g.moving_phase === 'D-DAY_CLEAN' ? `${esc(g.keyword)}처럼 입주 청소하는 날 같이 해 두면 좋은 작업이 많아요. 청소는 업체마다 견적 차이가 커서 비교부터 해 보는 게 좋아요.` : `공실일 때 시공을 끝내면 먼지가 남아요. 시공 다음 날 입주청소를 잡아 두면 짐을 두 번 옮기지 않아도 돼요.` }) : ''}
 
 ${finalBuy}
 
@@ -529,6 +534,7 @@ ${AD_QUOTE}
 </div>
 </section>
 
+<section class="hsec" aria-label="입주청소 비교견적"><div class="wrap">${cleanBanner('home', 'cleanmania', { kicker: '이사·입주 앞두고 있다면' })}</div></section>
 <section class="band-pro" aria-labelledby="hd-h">
 <div class="wrap">
 <div class="sh"><h2 id="hd-h">${ICONS.alert}배관·배선·타공은 견적부터 받아 보세요</h2></div>
@@ -537,6 +543,7 @@ ${AD_QUOTE}
 ${AD_QUOTE}
 </div>
 </section>
+<section class="hsec" aria-label="인테리어·청소 비교견적"><div class="wrap">${zipdocBanner('home', { variant: 'card' })}</div></section>
 ${S.local && S.local.pages.length ? `
 <section class="band-local" aria-labelledby="lc-h">
 <div class="wrap">
@@ -623,6 +630,7 @@ ${AD_QUOTE}
 <a class="btn btn-pro" href="${esc(quote)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="category">전문가 무료 견적 비교하기</a>
 <p class="disc">외부 견적 비교 서비스로 이동해요. 이 링크로 요청하면 수리핀다가 제휴 수수료를 받을 수 있어요.</p>
 </aside>
+${zipdocBanner('category-' + key, { variant: 'card' })}
 <nav class="other" aria-label="다른 분야"><h2>다른 분야·시점</h2><ul class="chips">${Object.entries(S.cats).filter(([k]) => k !== key).map(([k, x]) => `<li><a href="/category/${k}">${esc(x.name)}</a></li>`).join('')}${Object.values(S.phases).map((p) => `<li><a href="/phase/${p.slug}">${esc(p.name)}</a></li>`).join('')}</ul></nav>
 </div></div>`;
   return { path, title, description, jsonld: listGraph({ path, title, description, crumbs, guides: list }), body };
@@ -658,6 +666,8 @@ ${ctabs}
 <a class="btn btn-pro" href="${esc(quote)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="phase">${esc(p.name)} 시공 무료 견적 받기</a>
 <p class="disc">외부 견적 비교 서비스로 이동해요. 이 링크로 요청하면 수리핀다가 제휴 수수료를 받을 수 있어요.</p>
 </aside>
+${p.slug === 'd-day-clean' ? cleanBanner('phase-' + p.slug, 'cleandays', { variant: 'wide', kicker: '입주 청소하는 날을 잡았다면', lead: '부품 교체는 직접 하고, 집 전체 청소는 업체 견적을 비교해 맡기면 하루에 끝낼 수 있어요.' }) : zipdocBanner('phase-' + p.slug, { lead: p.slug === 'd-7-empty' ? '짐이 들어오기 전 공실일 때가 인테리어 공사하기 가장 좋은 시기예요. 범위가 크면 견적부터 비교해 보세요.' : '' })}
+${p.slug === 'd-7-empty' ? cleanBanner('phase-' + p.slug, 'cleanmania', { lead: '공사가 끝나면 입주청소로 먼지를 정리해야 해요. 시공 일정에 맞춰 청소 견적도 미리 받아 두세요.' }) : ''}
 <aside class="isa"><p class="isa-kicker">${esc(ISATIPS.name)} · 이사 체크리스트</p><p class="isa-title">이사 일정 전체는 체크리스트로 챙기세요</p><a class="isa-link" href="${esc(isaHref)}" target="_blank" rel="noopener">${esc(ret.title)} →</a></aside>
 <nav class="other" aria-label="다른 시점"><h2>다른 시점·분야</h2><ul class="chips">${Object.entries(S.phases).filter(([k]) => k !== key).map(([, x]) => `<li><a href="/phase/${x.slug}">${esc(x.name)}</a></li>`).join('')}${Object.entries(S.cats).map(([k, x]) => `<li><a href="/category/${k}">${esc(x.name)}</a></li>`).join('')}</ul></nav>
 </div></div>`;
@@ -796,6 +806,7 @@ ${crumbsHtml(crumbs)}
 <ul>
 <li>준비물 블록의 쿠팡 링크: 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</li>
 <li>“전문가 무료 견적” 버튼: 제휴 네트워크(링크프라이스)를 거쳐 외부 견적 비교 서비스로 연결되고, 견적 요청이 이뤄지면 수리핀다가 수수료를 받을 수 있어요.</li>
+<li>‘광고’ 표시가 있는 인테리어·청소 견적 배너(집닥, 클린데이즈, 청소매니아): 텐핑 소문내기 활동으로, 배너를 통해 상담을 신청하면 수리핀다가 광고업체로부터 경제적 대가를 받아요.</li>
 <li>상품은 본문 규격에 맞는지, 리뷰 수와 평점이 충분한지를 보고 예시로 골라요. 같은 규격이면 다른 제품을 써도 괜찮아요. 수수료는 독자가 내는 가격에 더해지지 않아요.</li>
 </ul>
 
