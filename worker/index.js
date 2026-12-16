@@ -34,25 +34,26 @@ function safeEqual(a, b) {
   return r === 0;
 }
 
+const GONE = ['', 410];
 function legacy(p) {
   let d;
   try { d = decodeURIComponent(p); } catch (e) { d = p; }
-  if (REDIRECTS[d]) return [REDIRECTS[d], 301];
+  if (REDIRECTS[d]) return REDIRECTS[d] === '/' ? GONE : [REDIRECTS[d], 301];
   const seg = d.split('/').filter(Boolean);
   if (!seg.length) return null;
-  // 동네 주소는 지역별 업체 추천 페이지로 다시 쓸 수 있어 임시(302) 이동
+  // 옛 주소는 맞는 새 페이지로 영구(301) 이동. 맞는 페이지가 없으면 홈으로 보내지 않고 410(삭제됨)으로 알린다(홈 이동은 소프트 404로 처리됨).
   const cityOf = (r) => AREA_CITY[r] || null;
   const hasCity = (c) => c && LOCAL_PAGES.some((x) => x.startsWith(c + '/'));
-  if (seg[0] === 'area') { const c = cityOf(seg[1]); return [hasCity(c) ? '/local/' + c : '/', 302]; }
+  if (seg[0] === 'area') { const c = cityOf(seg[1]); return hasCity(c) ? ['/local/' + c, 301] : GONE; }
   if (seg.length === 2 && Object.prototype.hasOwnProperty.call(OLD_SERVICES, seg[0])) {
     const c = cityOf(seg[1]);
     const to = OLD_SERVICES[seg[0]];
     const svc = to.startsWith('/guide/') ? GUIDE_SVC[to.slice(7)] : null;
-    if (c && svc && LOCAL_PAGES.includes(c + '/' + svc)) return ['/local/' + c + '/' + svc, 302];
+    if (c && svc && LOCAL_PAGES.includes(c + '/' + svc)) return ['/local/' + c + '/' + svc, 301];
   }
-  if (seg[0] === 'category' && seg.length === 2 && !NEW_CATS.includes(seg[1])) return ['/', 301];
+  if (seg[0] === 'category' && seg.length === 2 && !NEW_CATS.includes(seg[1])) return GONE;
   if (seg.length === 1 && (seg[0] === 'sitemap' || seg[0] === 'search')) return ['/guides', 301];
-  if (seg.length <= 2 && Object.prototype.hasOwnProperty.call(OLD_SERVICES, seg[0])) return [OLD_SERVICES[seg[0]], seg.length === 2 ? 302 : 301];
+  if (seg.length <= 2 && Object.prototype.hasOwnProperty.call(OLD_SERVICES, seg[0])) return OLD_SERVICES[seg[0]] === '/' ? GONE : [OLD_SERVICES[seg[0]], 301];
   return null;
 }
 
@@ -222,6 +223,11 @@ export default {
     }
     if (p.length > 1 && p.endsWith('/')) return redirect(url.origin + p.replace(/\/+$/, '') + url.search, 301);
     const to = legacy(p);
+    if (to && to[1] === 410) {
+      let nf = await env.ASSETS.fetch(new Request(url.origin + '/404'));
+      if (nf.status >= 300 && nf.status < 400) nf = await env.ASSETS.fetch(new Request(url.origin + '/404.html'));
+      return new Response(nf.body, { status: 410, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex', ...SEC } });
+    }
     if (to) return redirect(url.origin + to[0], to[1]);
     const res = await env.ASSETS.fetch(req);
     return finalize(res, url, host);

@@ -102,6 +102,9 @@ async function main() {
     qa.push(q);
   }
   qa.sort((a, b) => b._kin - a._kin);
+  // 단계 공개: 많이 묻는 순서 상위 N개만 색인·사이트맵에 싣고 나머지는 noindex(대량 생성 페이지로 보이지 않게). N은 content/ref/qa-release.json 에서 매주 늘린다.
+  const qaRelease = await readJson(P('content/ref/qa-release.json'), { indexed: 150 });
+  qa.forEach((q, i) => { q._index = i < qaRelease.indexed; });
   if (qaSkipped.length) console.warn(`! Q&A ${qaSkipped.length}개 검사 실패로 제외: ${qaSkipped.slice(0, 10).join(', ')}${qaSkipped.length > 10 ? ' 외' : ''}`);
   const qaByGuide = {};
   for (const q of qa) for (const s of q.related_guides || []) (qaByGuide[s] = qaByGuide[s] || []).push(q);
@@ -137,7 +140,7 @@ async function main() {
   if (qa.length) {
     await add(qaIndexPage(S));
     for (const k of Object.keys(QA_TOPICS)) if (qa.some((q) => q.topic === k)) await add(qaTopicPage(k, S));
-    for (const q of qa) await add(qaPage(q, S));
+    for (const q of qa) await add({ ...qaPage(q, S), noindex: !q._index });
   }
   await add(partnerPage());
   await add(aboutPage(S));
@@ -171,7 +174,7 @@ async function main() {
   }
   if (qa.length) {
     const qaLast = qa.reduce((m, q) => (q._updated > m ? q._updated : m), '2026-12-16');
-    const qu = [urlTag(`${SITE.url}/qa`, qaLast), ...Object.keys(QA_TOPICS).filter((k) => qa.some((q) => q.topic === k)).map((k) => urlTag(`${SITE.url}/qa/topic/${k}`, qaLast)), ...qa.map((q) => urlTag(`${SITE.url}/qa/${q.slug}`, q._updated))];
+    const qu = [urlTag(`${SITE.url}/qa`, qaLast), ...Object.keys(QA_TOPICS).filter((k) => qa.some((q) => q.topic === k)).map((k) => urlTag(`${SITE.url}/qa/topic/${k}`, qaLast)), ...qa.filter((q) => q._index).map((q) => urlTag(`${SITE.url}/qa/${q.slug}`, q._updated))];
     await write('sitemap-qa.xml', smHead + qu.join('\n') + '\n</urlset>\n');
     smFiles.push('sitemap-qa.xml');
   }
@@ -179,7 +182,7 @@ async function main() {
   const rssItems = [...guides].sort((a, b) => (b._updated > a._updated ? 1 : -1)).map((g) => `<item><title>${esc(g.h1)}</title><link>${SITE.url}/guide/${g.slug}</link><guid isPermaLink="true">${SITE.url}/guide/${g.slug}</guid><description>${esc(g.summary)}</description><category>${esc(cats[g.category].name)}</category><pubDate>${new Date(g._published).toUTCString()}</pubDate></item>`).join('\n');
   await write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${SITE.name}</title><link>${SITE.url}/</link><atom:link href="${SITE.url}/rss.xml" rel="self" type="application/rss+xml"/><description>${esc(SITE.description)}</description><language>ko</language><lastBuildDate>${new Date(lastGuide).toUTCString()}</lastBuildDate><image><url>${SITE.url}/img/logo-512.png</url><title>${SITE.name}</title><link>${SITE.url}/</link></image>\n${rssItems}\n</channel></rss>\n`);
   await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /partner/inbox\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
-  await write('llms.txt', `# ${SITE.name} (${SITE.host})\n\n> ${SITE.description}\n\n## 분야\n${Object.entries(cats).map(([k, c]) => `- [${c.name}](${SITE.url}/category/${k}): ${c.desc}`).join('\n')}\n\n## 가이드\n${guides.map((g) => `- [${g.h1}](${SITE.url}/guide/${g.slug}): 난이도 ${g.difficulty}/5, 약 ${g.estimated_minutes}분, 셀프 재료비 약 ${g.material_cost_est}원, 업체 ${g.pro_cost.min}~${g.pro_cost.max}원`).join('\n')}${qa.length ? `\n\n## 설치 Q&A (많이 묻는 질문에 짧게 답한 페이지)\n${qa.map((q) => `- [${q.question}](${SITE.url}/qa/${q.slug}): ${q.answer.replace(/\s+/g, ' ')}`).join('\n')}` : ''}\n\n## 운영\n- 소개·작성 기준: ${SITE.url}/about\n- 제휴 문의: ${SITE.url}/partner\n`);
+  await write('llms.txt', `# ${SITE.name} (${SITE.host})\n\n> ${SITE.description}\n\n## 분야\n${Object.entries(cats).map(([k, c]) => `- [${c.name}](${SITE.url}/category/${k}): ${c.desc}`).join('\n')}\n\n## 가이드\n${guides.map((g) => `- [${g.h1}](${SITE.url}/guide/${g.slug}): 난이도 ${g.difficulty}/5, 약 ${g.estimated_minutes}분, 셀프 재료비 약 ${g.material_cost_est}원, 업체 ${g.pro_cost.min}~${g.pro_cost.max}원`).join('\n')}${qa.length ? `\n\n## 설치 Q&A (많이 묻는 질문에 짧게 답한 페이지)\n${qa.filter((q) => q._index).map((q) => `- [${q.question}](${SITE.url}/qa/${q.slug}): ${q.answer.replace(/\s+/g, ' ')}`).join('\n')}` : ''}\n\n## 운영\n- 소개·작성 기준: ${SITE.url}/about\n- 제휴 문의: ${SITE.url}/partner\n`);
 
   // 이미지용 SVG(렌더는 scripts/render-images.js 가 브라우저 canvas 로 PNG 변환)
   const svgDir = P('build', 'svg');

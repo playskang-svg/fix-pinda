@@ -12,7 +12,7 @@ const ORG_ID = SITE.url + '/#org';
 const SITE_ID = SITE.url + '/#website';
 
 export const QA_TOPICS = {
-  appliance: { name: '가전 설치', desc: '냉장고·세탁기·건조기·식기세척기·정수기처럼 큰 가전을 들이고 연결할 때 묻는 질문' },
+  appliance: { name: '가전', desc: '냉장고·세탁기·건조기·식기세척기·정수기처럼 큰 가전을 들이고 연결할 때 묻는 질문' },
   aircon: { name: '에어컨·냉난방', desc: '에어컨·실외기·보일러·온수기·난방기 설치 위치와 비용, 맡기는 기준' },
   bath: { name: '욕실·수도', desc: '변기·세면대·수전·샤워기·환풍기 설치와 교체 순서' },
   kitchen: { name: '주방', desc: '싱크대·후드·가스레인지·인덕션 설치 조건과 연결' },
