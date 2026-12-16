@@ -14,7 +14,7 @@ const SEC = {
 const TYPE = { product: '제품 소개·협찬', installer: '시공·수리 업체 제휴', content: '콘텐츠 협업', banner: '배너·스폰서 광고', correction: '가이드 오류 제보', etc: '기타' };
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SEC } });
-const redirect = (loc, status = 301) => new Response(null, { status, headers: { Location: loc, 'Cache-Control': status === 301 ? 'public, max-age=86400' : 'no-store' } });
+const redirect = (loc, status = 301) => new Response(null, { status, headers: { Location: loc, 'Cache-Control': status === 301 || status === 308 ? 'public, max-age=86400' : 'no-store' } });
 const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function sha256(s) {
@@ -205,6 +205,11 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const host = url.hostname;
+    // http로 들어오면 https로 넘김(사파리 '주의 요함' 경고 방지). GET·HEAD는 301, 나머지는 308로 메서드 유지
+    if (url.protocol === 'http:') {
+      const st = req.method === 'GET' || req.method === 'HEAD' ? 301 : 308;
+      return redirect(`https://${host === 'www.' + HOST ? HOST : host}${url.pathname}${url.search}`, st);
+    }
     if (host === 'www.' + HOST) return redirect(`https://${HOST}${url.pathname}${url.search}`, 301);
     const p = url.pathname;
     if (p === '/api/partner') return partner(req, env, ctx);
