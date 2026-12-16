@@ -58,8 +58,6 @@ ${modified ? `<meta property="article:modified_time" content="${modified}">` : '
 <link rel="stylesheet" href="${assets.css}">
 ${extraHead}
 ${jsonld ? jsonLd(jsonld) : ''}
-<script async src="https://www.googletagmanager.com/gtag/js?id=${SITE.ga4}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${SITE.ga4}');(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${SITE.clarity}");</script>
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">본문 바로가기</a>
