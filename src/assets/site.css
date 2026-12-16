@@ -756,3 +756,37 @@ body.has-sticky{padding-bottom:76px}
   .ti,.tg{top:-5px;right:-4px;font-size:8.5px;padding:1.5px 5px}
   .cn{font-size:11.5px;letter-spacing:-.02em}
 }
+
+/* 설치 Q&A (/qa) */
+.qa-answer-box{margin:12px 0 10px;padding:16px 18px;border-radius:var(--r);background:var(--brand-l);border:1.5px solid var(--brand-m)}
+.qa-answer-label{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:.88rem;font-weight:800;color:var(--brand-d)}
+.qa-answer{margin:0;font-size:1.02rem;line-height:1.75;color:var(--ink)}
+.qa-diy{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:800;line-height:1.6}
+.qa-diy-yes{background:var(--pro-l);color:var(--pro-d);border:1px solid #99F6E4}
+.qa-diy-caution{background:var(--warn-l);color:var(--warn);border:1px solid #FCD34D}
+.qa-diy-no{background:var(--danger-l);color:var(--danger);border:1px solid #FECACA}
+.qa-kf{width:100%;border-collapse:collapse;font-size:.95rem}
+.qa-kf th,.qa-kf td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.qa-kf th{width:30%;color:var(--muted);font-weight:700;white-space:nowrap}
+.qa-cost-src{font-size:.86rem;color:var(--muted);margin-top:8px}
+.qa-toc{margin:18px 0 4px;padding:12px 16px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.qa-toc p{margin:0 0 4px;font-weight:800;font-size:.9rem}
+.qa-toc ol{margin:0;padding-left:1.2em;font-size:.93rem}
+.qa-toc a{text-decoration:none}
+.qa-list{padding-left:1.1em;margin:0 0 1em}
+.qa-list li{margin:.25em 0}
+.qa-step-no{flex:none;display:inline-flex;width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-weight:800}
+.qa-pro{margin-top:22px;padding:16px 18px;border-radius:var(--r);background:var(--pro-l);border:1.5px solid #99F6E4}
+.qa-pro h2{margin-top:0;display:flex;align-items:center;gap:8px}
+.qa-pro h2 svg{width:22px;height:22px;color:var(--pro)}
+.qa-links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.qa-links a{display:block;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;font-weight:700;color:var(--ink)}
+.qa-links a:hover{border-color:var(--brand);color:var(--brand-d)}
+.qa-more-all{margin-top:10px;font-weight:700}
+.qa-grid{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.qa-grid{grid-template-columns:repeat(2,1fr)}}
+.qa-card{display:flex;flex-direction:column;gap:6px;height:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;text-decoration:none;color:var(--ink)}
+.qa-card:hover{border-color:var(--brand)}
+.qa-card-q{font-weight:800;line-height:1.45}
+.qa-card-a{font-size:.9rem;color:var(--muted);line-height:1.6}
+.qa-card .qa-diy{align-self:flex-start}

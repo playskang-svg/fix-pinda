@@ -82,6 +82,7 @@ function header(path) {
     ['/phase/d-7-empty', '이사 전 공실'],
     ['/phase/season-winter', '겨울 대비'],
     ['/guides', '전체 가이드'],
+    ['/qa', '설치 Q&amp;A'],
     ['/local/cheonan', '우리 동네 업체'],
   ];
   const infoNav = [

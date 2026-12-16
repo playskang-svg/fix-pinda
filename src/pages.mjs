@@ -5,6 +5,7 @@ import { flowHtml } from './flow.mjs';
 import { guideGraph, listGraph, homeGraph, simpleGraph } from './schema.mjs';
 import { localGuideSection } from './local.mjs';
 import { CAT_MEDIA, PHASE_MEDIA, SERVICE_CARDS, guideThumb, servicesForCategory } from './media.mjs';
+import { guideQaSection } from './qa.mjs';
 
 const REL_AFF = 'sponsored nofollow noopener';
 const AD_QUOTE = '<p class="adn">외부 견적 비교 서비스로 이동해요. 견적 요청은 무료이며, 이 링크로 요청하면 수리핀다가 제휴 수수료를 받을 수 있어요.</p>';
@@ -324,6 +325,8 @@ ${faq}
 ${finalBuy}
 
 ${isa}
+
+${guideQaSection(g, S)}
 
 ${related}
 
