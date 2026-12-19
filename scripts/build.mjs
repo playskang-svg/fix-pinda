@@ -10,6 +10,7 @@ import { flowSvg, ogSvg, siteOgSvg } from '../src/flow.mjs';
 import { localIndex, localServicePage, localCityPage, LOCAL_MIN_INDEX } from '../src/local.mjs';
 import { esc } from '../src/util.mjs';
 import { qaPage, qaIndexPage, qaTopicPage, QA_TOPICS } from '../src/qa.mjs';
+import { salimPage } from '../src/salim.mjs';
 import { validate as validateQa } from './validate-qa.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -142,6 +143,7 @@ async function main() {
     for (const k of Object.keys(QA_TOPICS)) if (qa.some((q) => q.topic === k)) await add(qaTopicPage(k, S));
     for (const q of qa) await add({ ...qaPage(q, S), noindex: !q._index });
   }
+  await add(salimPage(await readJson(P('data/salim-products.json'), { products: [] })));
   await add(partnerPage());
   await add(aboutPage(S));
   await add(privacyPage());
@@ -152,7 +154,7 @@ async function main() {
   const lastGuide = guides.reduce((m, g) => (g._updated > m ? g._updated : m), '2026-12-11T00:00:00.000Z');
   const urlTag = (loc, lastmod, img) => `<url><loc>${loc}</loc><lastmod>${lastmod.slice(0, 10)}</lastmod>${img ? `<image:image><image:loc>${img}</image:loc></image:image>` : ''}</url>`;
   const smHead = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n';
-  const staticUrls = ['/', '/guides', '/partner', '/about', '/privacy', ...Object.keys(cats).map((k) => `/category/${k}`), ...Object.values(phases).map((p) => `/phase/${p.slug}`)];
+  const staticUrls = ['/', '/guides', '/salim', '/partner', '/about', '/privacy', ...Object.keys(cats).map((k) => `/category/${k}`), ...Object.values(phases).map((p) => `/phase/${p.slug}`)];
   await write('sitemap-pages.xml', smHead + staticUrls.map((u) => urlTag(SITE.url + u, lastGuide)).join('\n') + '\n</urlset>\n');
   const smFiles = ['sitemap-pages.xml'];
   for (const k of Object.keys(cats)) {
