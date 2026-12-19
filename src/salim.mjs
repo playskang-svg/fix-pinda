@@ -7,19 +7,21 @@ export function salimPage(data) {
     .filter((p) => p && p.name)
     .sort((a, b) => String(b.added_at || '').localeCompare(String(a.added_at || '')));
 
-  const cards = products.map((p) => {
+  const cards = products.map((p, i) => {
     const url = String(p.coupang_url || '').trim();
     const active = /^https?:\/\//.test(url);
     const img = String(p.image || '').trim()
       ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`
       : `<span class="salim-noimg" aria-hidden="true">살림핀다</span>`;
+    const num = String(i + 1).padStart(2, '0');
     const inner = `
       <span class="salim-thumb">${img}</span>
       <span class="salim-body">
+        <span class="salim-meta"><span class="salim-num">${num}</span>${i === 0 ? '<span class="salim-new">최신</span>' : ''}</span>
         <strong>${esc(p.name)}</strong>
         ${p.desc ? `<span class="salim-desc">${esc(p.desc)}</span>` : ''}
-        <span class="salim-cta">${active ? '쿠팡에서 보기 →' : '링크 준비 중'}</span>
-      </span>`;
+      </span>
+      <span class="salim-cta">${active ? '리뷰보기' : '준비 중'}</span>`;
     const search = esc(`${p.name} ${p.desc || ''}`.toLowerCase());
     return active
       ? `<a class="salim-card" data-search="${search}" href="${esc(url)}" target="_blank" rel="nofollow sponsored noopener">${inner}</a>`
@@ -28,27 +30,31 @@ export function salimPage(data) {
 
   const body = `
 <style>
-.salim-wrap{max-width:640px;margin:0 auto;padding:16px 14px 48px;box-sizing:border-box}
+.salim-wrap{max-width:640px;margin:0 auto;padding:18px 14px 56px;box-sizing:border-box}
 .salim-wrap *{box-sizing:border-box}
-.salim-disclosure{font-size:13px;line-height:1.5;color:#555;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;margin:0 0 14px}
-.salim-wrap h1{font-size:26px;margin:6px 0 4px}
-.salim-sub{color:#555;margin:0 0 16px;font-size:15px}
-.salim-search{position:sticky;top:0;background:#fff;padding:10px 0;z-index:5}
-.salim-search input{width:100%;font-size:17px;padding:14px 16px;border:2px solid #0f766e;border-radius:14px;outline:none}
-.salim-search input:focus{border-color:#ea580c}
-.salim-list{display:grid;grid-template-columns:1fr;gap:12px;margin-top:8px}
-@media(min-width:560px){.salim-list{grid-template-columns:1fr 1fr}}
-.salim-card{display:flex;flex-direction:column;background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;min-width:0}
+.salim-disclosure{font-size:12.5px;line-height:1.55;color:#7c4a12;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin:0 0 18px}
+.salim-wrap h1{font-size:27px;letter-spacing:-.02em;margin:6px 0 5px;color:#102a27}
+.salim-sub{color:#5b6b68;margin:0 0 16px;font-size:14.5px;line-height:1.55}
+.salim-search{position:sticky;top:0;background:linear-gradient(#fff 82%,rgba(255,255,255,0));padding:10px 0 14px;z-index:5}
+.salim-search input{width:100%;font-size:16px;padding:14px 16px 14px 44px;border:1.5px solid #cfe3de;border-radius:999px;outline:none;background:#f4faf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.8-3.8'/%3E%3C/svg%3E") no-repeat 16px 50%;box-shadow:0 4px 16px rgba(15,118,110,.07)}
+.salim-search input:focus{border-color:#0f766e;background-color:#fff}
+.salim-list{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+.salim-card{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #e3ece9;border-radius:18px;padding:11px 12px;text-decoration:none;color:inherit;min-width:0;box-shadow:0 3px 14px rgba(16,42,39,.05);transition:transform .15s,box-shadow .15s,border-color .15s}
+.salim-card:hover{border-color:#99d5c9;box-shadow:0 8px 22px rgba(15,118,110,.12);transform:translateY(-1px)}
 .salim-card:active{transform:scale(.99)}
 .salim-card.is-disabled{opacity:.55}
-.salim-thumb{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:#ecfdf5;overflow:hidden}
+.salim-thumb{flex:0 0 74px;width:74px;height:74px;display:flex;align-items:center;justify-content:center;background:#ecfdf5;border-radius:14px;overflow:hidden}
 .salim-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.salim-noimg{color:#0f766e;font-weight:700;font-size:20px}
-.salim-body{display:flex;flex-direction:column;gap:6px;padding:14px}
-.salim-body strong{font-size:17px;line-height:1.35;word-break:keep-all}
-.salim-desc{font-size:14px;color:#555;line-height:1.45}
-.salim-cta{margin-top:auto;font-weight:700;color:#ea580c}
-.is-disabled .salim-cta{color:#888}
+.salim-noimg{color:#0f766e;font-weight:800;font-size:14px;text-align:center;line-height:1.3;padding:4px}
+.salim-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.salim-meta{display:flex;align-items:center;gap:6px}
+.salim-num{font-size:11px;font-weight:800;letter-spacing:.08em;color:#0f766e}
+.salim-new{font-size:10.5px;font-weight:800;color:#fff;background:#ea580c;border-radius:999px;padding:2px 7px;line-height:1.4}
+.salim-body strong{font-size:15.5px;line-height:1.35;letter-spacing:-.01em;color:#16211f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.salim-desc{font-size:13px;color:#6b7a76;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.salim-cta{flex:0 0 auto;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f766e,#14a08d);border-radius:999px;padding:10px 14px;box-shadow:0 4px 12px rgba(15,118,110,.25);white-space:nowrap}
+.is-disabled .salim-cta{background:#c9d4d1;box-shadow:none}
+@media(max-width:380px){.salim-thumb{flex-basis:62px;width:62px;height:62px}.salim-cta{padding:9px 11px;font-size:12.5px}.salim-body strong{font-size:14.5px}}
 .salim-empty{display:none;text-align:center;color:#666;padding:32px 0}
 </style>
 <main class="salim-wrap">
