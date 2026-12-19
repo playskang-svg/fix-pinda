@@ -11,7 +11,7 @@ export function salimPage(data) {
     const url = String(p.coupang_url || '').trim();
     const active = /^https?:\/\//.test(url);
     const img = String(p.image || '').trim()
-      ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`
+      ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" width="74" height="74" loading="lazy">`
       : `<span class="salim-noimg" aria-hidden="true">살림핀다</span>`;
     const num = String(i + 1).padStart(2, '0');
     const inner = `
