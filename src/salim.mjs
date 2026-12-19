@@ -52,8 +52,13 @@ export function salimPage(data) {
 .salim-new{font-size:10.5px;font-weight:800;color:#fff;background:#ea580c;border-radius:999px;padding:2px 7px;line-height:1.4}
 .salim-body strong{font-size:15.5px;line-height:1.35;letter-spacing:-.01em;color:#16211f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .salim-desc{font-size:13px;color:#6b7a76;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.salim-cta{flex:0 0 auto;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f766e,#14a08d);border-radius:999px;padding:10px 14px;box-shadow:0 4px 12px rgba(15,118,110,.25);white-space:nowrap}
-.is-disabled .salim-cta{background:#c9d4d1;box-shadow:none}
+.salim-cta{position:relative;overflow:hidden;flex:0 0 auto;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f766e,#14a08d);border-radius:999px;padding:10px 14px;box-shadow:0 4px 12px rgba(15,118,110,.25);white-space:nowrap;animation:salim-glow 2.8s ease-in-out infinite}
+.salim-cta::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:salim-shine 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes salim-shine{0%{left:-70%}55%,100%{left:135%}}
+@keyframes salim-glow{0%,100%{box-shadow:0 4px 12px rgba(15,118,110,.25)}50%{box-shadow:0 4px 18px rgba(20,160,141,.45)}}
+.is-disabled .salim-cta{background:#c9d4d1;box-shadow:none;animation:none}
+.is-disabled .salim-cta::after{display:none}
+@media(prefers-reduced-motion:reduce){.salim-cta,.salim-cta::after{animation:none}}
 @media(max-width:380px){.salim-thumb{flex-basis:62px;width:62px;height:62px}.salim-cta{padding:9px 11px;font-size:12.5px}.salim-body strong{font-size:14.5px}}
 .salim-empty{display:none;text-align:center;color:#666;padding:32px 0}
 </style>
