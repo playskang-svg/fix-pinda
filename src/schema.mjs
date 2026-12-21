@@ -1,6 +1,6 @@
 // 구조화 데이터(JSON-LD)
 import { SITE } from './config.mjs';
-import { isoDuration, isoSeconds } from './util.mjs';
+import { isoDuration } from './util.mjs';
 
 const ORG_ID = SITE.url + '/#org';
 const SITE_ID = SITE.url + '/#website';
@@ -68,23 +68,6 @@ export function guideGraph(g, ctx) {
     { ...breadcrumb(ctx.crumbs), '@id': url + '#breadcrumb' },
     howto,
   ];
-  const y = g.youtube;
-  if (y && y.video_id) {
-    nodes.push({
-      '@type': 'VideoObject',
-      '@id': url + '#video',
-      name: y.title,
-      description: y.why || g.summary,
-      thumbnailUrl: [`https://i.ytimg.com/vi/${y.video_id}/hqdefault.jpg`, `https://i.ytimg.com/vi/${y.video_id}/mqdefault.jpg`],
-      uploadDate: y.publish_date ? `${y.publish_date}T00:00:00+09:00` : undefined,
-      duration: y.duration_seconds ? isoSeconds(y.duration_seconds) : undefined,
-      embedUrl: `https://www.youtube.com/embed/${y.video_id}`,
-      url: `https://www.youtube.com/watch?v=${y.video_id}`,
-      author: y.channel ? { '@type': 'Person', name: y.channel } : undefined,
-      interactionStatistic: y.view_count ? { '@type': 'InteractionCounter', interactionType: { '@type': 'WatchAction' }, userInteractionCount: y.view_count } : undefined,
-      hasPart: (y.timestamps || []).map((c) => ({ '@type': 'Clip', name: c.label, startOffset: c.start, endOffset: c.end, url: `${url}?t=${c.start}` })),
-    });
-  }
   if (g.faq && g.faq.length) {
     nodes.push({
       '@type': 'FAQPage',

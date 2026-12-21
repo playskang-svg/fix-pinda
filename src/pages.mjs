@@ -22,7 +22,7 @@ export const guideTitle = (g) => `${g.h1}: 난이도·비용·준비물 | 수리
 export function guideDescription(g) {
   const pro = `${manwon(g.pro_cost.min)}~${manwon(g.pro_cost.max)}`;
   if (g.difficulty >= 4) return `${g.keyword}, 직접 해도 될까요? 셀프 난이도 ${g.difficulty}/5. 업체 비용 ${pro}(출장비 포함)과 위험 요소, 필요한 공구·순서를 정리했어요.`;
-  return `처음 해도 약 ${minutesLabel(g.estimated_minutes)}. ${g.keyword} 순서를 영상 구간과 순서도로 정리했어요. 셀프 재료비 약 ${manwon(g.material_cost_est)} vs 업체 ${pro} 비교, 필수 자재 규격까지.`;
+  return `처음 해도 약 ${minutesLabel(g.estimated_minutes)}. ${g.keyword} 순서를 사진과 순서도로 정리했어요. 셀프 재료비 약 ${manwon(g.material_cost_est)} vs 업체 ${pro} 비교, 필수 자재 규격까지.`;
 }
 
 function stars5(d, cls = 'stars') {
@@ -156,7 +156,6 @@ export function guidePage(g, S) {
   const quoteUrl = quoteLink(g.soomgo, 'fix_' + g.slug);
   const pc = g.pro_cost;
   const save = pc.min - g.material_cost_est;
-  const y = g.youtube;
   const ret = ISATIPS.phaseReturn[g.moving_phase];
   const isaRel = (ISATIPS.related[g.slug] || []).filter((s) => ISATIPS.titles[s]);
 
@@ -169,20 +168,14 @@ export function guidePage(g, S) {
   const midBuy = buyStrip(midGear, 'mid-coupang', '시작 전에 핵심 준비물부터 챙기세요');
   const finalBuy = buyStrip(topGear, 'final-coupang', '직접 하기로 정했다면, 핵심 준비물부터');
 
-  const video = y && y.video_id ? `<section id="video" aria-labelledby="video-h">
-<h2 id="video-h">영상으로 먼저 보기</h2>
-<div class="yt" data-id="${esc(y.video_id)}" data-title="${esc(y.title)}">
-<button class="yt-btn" type="button" aria-label="영상 재생: ${esc(y.title)}">
-<img src="https://i.ytimg.com/vi/${esc(y.video_id)}/hqdefault.jpg" alt="${esc(y.title)} 영상 미리보기" width="480" height="360" loading="lazy" decoding="async">
-<span class="yt-play">${ICONS.play}</span>
-</button>
-</div>
-<p class="yt-src">영상: <a href="https://www.youtube.com/watch?v=${esc(y.video_id)}" target="_blank" rel="noopener">${esc(y.title)}</a> · ${esc(y.channel)}${y.publish_date ? ` · ${esc(y.publish_date)}` : ''}</p>
-${y.why ? `<p class="yt-why">${esc(y.why)}</p>` : ''}
-${(y.timestamps || []).length ? `<h3 class="chap-h">필요한 구간만 바로 보기</h3>
-<ol class="chapters">${y.timestamps.map((c) => `<li><a href="?t=${c.start}#video" data-t="${c.start}"><span class="chip-time">▶ ${clock(c.start)}</span><span>${esc(c.label)}</span></a></li>`).join('')}</ol>` : ''}
-</section>` : '';
-
+  const photoThumb = guideThumb(g, S);
+  const photo = `<section id="photo" aria-labelledby="photo-h">
+<h2 id="photo-h">사진으로 먼저 보기</h2>
+<figure class="guide-photo">
+<img src="${esc(photoThumb.src)}" alt="${esc(g.h1)} 작업 사진" width="800" height="450" loading="lazy" decoding="async"${photoThumb.external ? ' referrerpolicy="no-referrer"' : ''}>
+<figcaption><strong>${esc(g.keyword)}</strong><span>${esc(g.scope)}</span></figcaption>
+</figure>
+</section>`;
   const totalSteps = (g.steps || []).length;
   const stageLabels = (g.flow && g.flow.stages) ? g.flow.stages.map((s) => s.name) : [];
   const stageForStep = (idx) => {
@@ -311,7 +304,7 @@ ${introLines.map((ln) => `<p class="rd-p">${esc(ln)}</p>`).join('\n')}
 ${flowHtml(g)}
 </section>
 
-${video}
+${photo}
 
 ${midBuy}
 
@@ -570,7 +563,7 @@ ${S.local && S.local.pages.length ? `
 <div class="wrap">
 <div class="sh"><h2 id="st-h">수리핀다 가이드는 이렇게 만들어요</h2><a href="/about#standards">작성 기준 ›</a></div>
 <ul class="std">
-<li><strong>영상은 구간까지 확인</strong><span>자막을 읽고 실제로 그 장면이 나오는 구간만 바로가기로 걸어요.</span></li>
+<li><strong>사진과 순서도로 확인</strong><span>작업 사진과 단계별 순서도를 함께 보여 줘요.</span></li>
 <li><strong>업체 비용은 출처와 날짜</strong><span>공개된 견적 가격을 확인한 날짜와 함께 적어요.</span></li>
 <li><strong>위험한 셀프는 말려요</strong><span>전기 회로 증설처럼 자격이 필요한 작업은 난이도 5로 표시하고 맡기기를 권해요.</span></li>
 </ul>
@@ -725,7 +718,7 @@ ${crumbsHtml(crumbs)}
 <ul class="tiles tiles-2">
 <li><div class="tile"><strong>제품 소개</strong><span>공구·자재·생활용품을 가이드 준비물 블록과 사용법 단계에 규격과 함께 소개해요.</span></div></li>
 <li><div class="tile"><strong>시공·수리 업체 제휴</strong><span>난이도가 높은 작업 가이드에서 지역·분야별 견적 연결을 함께 설계해요.</span></div></li>
-<li><div class="tile"><strong>콘텐츠 협업</strong><span>제품 설치법, 시공 순서도, 영상 구간 정리 같은 가이드를 함께 만들어요.</span></div></li>
+<li><div class="tile"><strong>콘텐츠 협업</strong><span>제품 설치법, 시공 순서도, 단계별 정리 같은 가이드를 함께 만들어요.</span></div></li>
 <li><div class="tile"><strong>배너·스폰서</strong><span>분야(창호·단열·욕실·전기)나 이사 시점 허브에 스폰서 영역을 열어요.</span></div></li>
 </ul>
 <p class="note">광고·협찬 콘텐츠에는 표시를 분명히 달아요. 확인되지 않은 효과나 후기는 쓰지 않고, 전기·수도 안전 기준은 광고와 관계없이 그대로 유지해요.</p>
@@ -774,22 +767,22 @@ ${crumbsHtml(crumbs)}
 export function aboutPage(S) {
   const path = '/about';
   const title = '수리핀다 소개와 가이드 작성 기준 | 수리핀다';
-  const description = '수리핀다는 집수리 셀프시공을 난이도·비용·안전 기준으로 정리하는 가이드예요. 영상 구간 확인, 업체 비용 출처, 제휴 고지 원칙을 공개합니다.';
+  const description = '수리핀다는 집수리 셀프시공을 난이도·비용·안전 기준으로 정리하는 가이드예요. 사진·순서도 확인, 업체 비용 출처, 제휴 고지 원칙을 공개합니다.';
   const crumbs = [{ name: '홈', path: '/' }, { name: '소개·작성 기준', path }];
   const body = `<div class="wrap narrow prose">
 ${crumbsHtml(crumbs)}
 <h1>수리핀다 소개</h1>
-<p>수리핀다는 “이거 직접 해도 될까?”라는 질문에 숫자로 답하는 집수리 셀프시공 가이드예요. 가이드마다 셀프 난이도, 처음 하는 사람 기준 시간, 셀프 재료비와 업체 비용을 맨 위에 보여 드리고, 직접 한다면 필요한 영상 구간과 순서도, 규격 맞는 준비물을 한 페이지에 모읍니다.</p>
+<p>수리핀다는 “이거 직접 해도 될까?”라는 질문에 숫자로 답하는 집수리 셀프시공 가이드예요. 가이드마다 셀프 난이도, 처음 하는 사람 기준 시간, 셀프 재료비와 업체 비용을 맨 위에 보여 드리고, 직접 한다면 필요한 작업 사진과 순서도, 규격 맞는 준비물을 한 페이지에 모읍니다.</p>
 <p>지금은 창호·채광, 단열·방풍·결로, 욕실·수전·배관, 전기·조명·디지털 네 분야에서 ${S.guides.length}가지 작업을 다뤄요. 이사 전 공실, 입주 청소 날, 입주 후 생활, 겨울 대비처럼 이사 시점별로도 모아 볼 수 있어요.</p>
 
 <h2 id="standards">가이드 작성 기준</h2>
 <ol>
-<li><strong>영상은 구간까지 확인해요.</strong> 한국어로 실제 작업을 보여 주는 영상을 고르고, 자막을 읽어 그 장면이 나오는 구간만 바로가기로 겁니다. 방법이 위험하거나 틀린 영상은 쓰지 않아요.</li>
+<li><strong>사진과 순서도로 보여 줘요.</strong> 작업 사진과 단계별 순서도를 함께 넣어, 시작 전에 전체 흐름을 확인할 수 있게 해요.</li>
 <li><strong>업체 비용은 출처와 확인 날짜를 남겨요.</strong> 전문가 견적 플랫폼의 공개 가격 등 확인 가능한 자료를 범위로 적고, 출장비 포함 여부와 기준을 함께 표시해요.</li>
 <li><strong>재료비는 대략값이에요.</strong> 흔히 팔리는 가격으로 작업 범위만큼 계산해 천 원 단위로 반올림해요. 공구값은 따로 표시해요.</li>
 <li><strong>규격과 안전 수치는 근거가 있을 때만 단정해요.</strong> 집마다 다른 부분은 “보통”, “대부분”처럼 범위로 써요.</li>
 <li><strong>전기와 물은 안전 단계를 빼지 않아요.</strong> 전기 작업은 차단기 내림과 검전기 확인을, 물 작업은 밸브 잠금과 누수 점검을 꼭 넣어요. 새 회로·차단기 증설처럼 전기공사에 해당하는 일은 전기공사업 등록 업체에 맡기도록 안내해요. 가스 작업은 다루지 않아요.</li>
-<li><strong>겪은 척하지 않아요.</strong> 영상과 자료에서 확인한 내용을 정리하고, 다른 사이트나 영상 문장을 그대로 옮기지 않아요.</li>
+<li><strong>겪은 척하지 않아요.</strong> 자료에서 확인한 내용을 정리하고, 다른 사이트 문장을 그대로 옮기지 않아요.</li>
 </ol>
 
 <h2 id="difficulty">난이도 기준</h2>

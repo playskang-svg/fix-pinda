@@ -105,44 +105,6 @@
     renderSteps();
   }
 
-  // 1) 유튜브 가볍게 불러오기 + 구간 이동
-  var yt = document.querySelector('.yt');
-  function loadVideo(start, user) {
-    if (!yt) return;
-    var id = yt.getAttribute('data-id');
-    var ifr = yt.querySelector('iframe');
-    if (ifr) {
-      try {
-        ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [start || 0, true] }), '*');
-        ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
-        return;
-      } catch (e) {}
-    }
-    ifr = document.createElement('iframe');
-    ifr.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1&start=' + (start || 0);
-    ifr.title = yt.getAttribute('data-title') || 'YouTube video';
-    ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-    ifr.allowFullscreen = true;
-    var btn = yt.querySelector('.yt-btn');
-    if (btn) btn.remove();
-    yt.appendChild(ifr);
-    if (user) track('video_play', { guide: slug, start: start || 0 });
-  }
-  if (yt) {
-    yt.querySelector('.yt-btn').addEventListener('click', function () { loadVideo(0, true); });
-    document.querySelectorAll('.chapters a[data-t]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
-        yt.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        loadVideo(t, true);
-        track('video_chapter', { guide: slug, start: t });
-      });
-    });
-    var t0 = parseInt(qs.get('t'), 10);
-    if (t0 >= 0) { setTimeout(function () { yt.scrollIntoView({ block: 'center' }); loadVideo(t0, false); }, 300); }
-  }
-
   // 2) 이사준비백서에서 온 경우 안내
   var ref = (qs.get('ref') || '').toLowerCase();
   if (/^isa?p?tips$/.test(ref) || ref === 'isatips') {
