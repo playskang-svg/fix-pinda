@@ -156,7 +156,8 @@ async function main() {
     for (const k of Object.keys(QA_TOPICS)) if (qa.some((q) => q.topic === k)) await add(qaTopicPage(k, S));
     for (const q of qa) await add({ ...qaPage(q, S), noindex: !q._index });
   }
-  await add(salimPage(await readJson(P('data/salim-products.json'), { products: [] })));
+  const salimData = await readJson(P('data/salim-products.json'), { products: [] });
+  await add(salimPage(salimData));
   await add(partnerPage());
   await add(aboutPage(S));
   await add(privacyPage());
@@ -164,17 +165,22 @@ async function main() {
   await write('404.html', render(nf));
 
   // 사이트맵(색인 분할) + RSS + robots + llms
-  const lastGuide = guides.reduce((m, g) => (g._updated > m ? g._updated : m), '2026-12-11T00:00:00.000Z');
+  // 템플릿(임베드 제거·이미지 교체 등)만 바뀌어도 lastmod가 옛 날짜로 남지 않게,
+  // 화면 구조를 바꾼 날을 여기에 적어 가이드 수정일과 큰 쪽을 쓴다.
+  const TEMPLATE_UPDATED = '2026-12-21';
+  const maxDate = (...ds) => ds.filter(Boolean).map((d) => String(d).slice(0, 10)).sort().at(-1);
+  const lastGuide = maxDate(TEMPLATE_UPDATED, ...guides.map((g) => g._updated));
+  const salimLast = maxDate(TEMPLATE_UPDATED, ...(salimData.products || []).map((x) => x.added_at));
   const urlTag = (loc, lastmod, img) => `<url><loc>${loc}</loc><lastmod>${lastmod.slice(0, 10)}</lastmod>${img ? `<image:image><image:loc>${img}</image:loc></image:image>` : ''}</url>`;
   const smHead = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n';
   const staticUrls = ['/', '/guides', '/salim', '/partner', '/about', '/privacy', ...Object.keys(cats).map((k) => `/category/${k}`), ...Object.values(phases).map((p) => `/phase/${p.slug}`)];
-  await write('sitemap-pages.xml', smHead + staticUrls.map((u) => urlTag(SITE.url + u, lastGuide)).join('\n') + '\n</urlset>\n');
+  await write('sitemap-pages.xml', smHead + staticUrls.map((u) => urlTag(SITE.url + u, u === '/salim' ? salimLast : lastGuide)).join('\n') + '\n</urlset>\n');
   const smFiles = ['sitemap-pages.xml'];
   for (const k of Object.keys(cats)) {
     const gs = guides.filter((g) => g.category === k);
     if (!gs.length) continue;
     const f = `sitemap-guides-${k}.xml`;
-    await write(f, smHead + gs.map((g) => urlTag(`${SITE.url}/guide/${g.slug}`, g._updated, `${SITE.url}/img/flow/${g.slug}.png`)).join('\n') + '\n</urlset>\n');
+    await write(f, smHead + gs.map((g) => urlTag(`${SITE.url}/guide/${g.slug}`, maxDate(g._updated, TEMPLATE_UPDATED), `${SITE.url}/img/flow/${g.slug}.png`)).join('\n') + '\n</urlset>\n');
     smFiles.push(f);
   }
   if (local.pages.length) {
@@ -193,11 +199,11 @@ async function main() {
     await write('sitemap-qa.xml', smHead + qu.join('\n') + '\n</urlset>\n');
     smFiles.push('sitemap-qa.xml');
   }
-  await write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + smFiles.map((f) => `<sitemap><loc>${SITE.url}/${f}</loc><lastmod>${lastGuide.slice(0, 10)}</lastmod></sitemap>`).join('\n') + '\n</sitemapindex>\n');
+  await write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + smFiles.map((f) => `<sitemap><loc>${SITE.url}/${f}</loc><lastmod>${lastGuide}</lastmod></sitemap>`).join('\n') + '\n</sitemapindex>\n');
   const rssItems = [...guides].sort((a, b) => (b._updated > a._updated ? 1 : -1)).map((g) => `<item><title>${esc(g.h1)}</title><link>${SITE.url}/guide/${g.slug}</link><guid isPermaLink="true">${SITE.url}/guide/${g.slug}</guid><description>${esc(g.summary)}</description><category>${esc(cats[g.category].name)}</category><pubDate>${new Date(g._published).toUTCString()}</pubDate></item>`).join('\n');
-  await write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${SITE.name}</title><link>${SITE.url}/</link><atom:link href="${SITE.url}/rss.xml" rel="self" type="application/rss+xml"/><description>${esc(SITE.description)}</description><language>ko</language><lastBuildDate>${new Date(lastGuide).toUTCString()}</lastBuildDate><image><url>${SITE.url}/img/logo-512.png</url><title>${SITE.name}</title><link>${SITE.url}/</link></image>\n${rssItems}\n</channel></rss>\n`);
+  await write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${SITE.name}</title><link>${SITE.url}/</link><atom:link href="${SITE.url}/rss.xml" rel="self" type="application/rss+xml"/><description>${esc(SITE.description)}</description><language>ko</language><lastBuildDate>${new Date(lastGuide + 'T00:00:00Z').toUTCString()}</lastBuildDate><image><url>${SITE.url}/img/logo-512.png</url><title>${SITE.name}</title><link>${SITE.url}/</link></image>\n${rssItems}\n</channel></rss>\n`);
   await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /partner/inbox\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
-  await write('llms.txt', `# ${SITE.name} (${SITE.host})\n\n> ${SITE.description}\n\n## 분야\n${Object.entries(cats).map(([k, c]) => `- [${c.name}](${SITE.url}/category/${k}): ${c.desc}`).join('\n')}\n\n## 가이드\n${guides.map((g) => `- [${g.h1}](${SITE.url}/guide/${g.slug}): 난이도 ${g.difficulty}/5, 약 ${g.estimated_minutes}분, 셀프 재료비 약 ${g.material_cost_est}원, 업체 ${g.pro_cost.min}~${g.pro_cost.max}원`).join('\n')}${qa.length ? `\n\n## 설치 Q&A (많이 묻는 질문에 짧게 답한 페이지)\n${qa.filter((q) => q._index).map((q) => `- [${q.question}](${SITE.url}/qa/${q.slug}): ${q.answer.replace(/\s+/g, ' ')}`).join('\n')}` : ''}\n\n## 운영\n- 소개·작성 기준: ${SITE.url}/about\n- 제휴 문의: ${SITE.url}/partner\n`);
+  await write('llms.txt', `# ${SITE.name} (${SITE.host})\n\n> ${SITE.description}\n\n## 분야\n${Object.entries(cats).map(([k, c]) => `- [${c.name}](${SITE.url}/category/${k}): ${c.desc}`).join('\n')}\n\n## 가이드\n${guides.map((g) => `- [${g.h1}](${SITE.url}/guide/${g.slug}): 난이도 ${g.difficulty}/5, 약 ${g.estimated_minutes}분, 셀프 재료비 약 ${g.material_cost_est}원, 업체 ${g.pro_cost.min}~${g.pro_cost.max}원`).join('\n')}${qa.length ? `\n\n## 설치 Q&A (많이 묻는 질문에 짧게 답한 페이지)\n${qa.filter((q) => q._index).map((q) => `- [${q.question}](${SITE.url}/qa/${q.slug}): ${q.answer.replace(/\s+/g, ' ')}`).join('\n')}` : ''}\n\n## 살림 상품\n- [살림핀다 소개 상품](${SITE.url}/salim): 곰팡이 젤·모헤어 문풍지·결로 물흡수 테이프 등 소개 상품과 관련 가이드\n\n## 운영\n- 소개·작성 기준: ${SITE.url}/about\n- 제휴 문의: ${SITE.url}/partner\n`);
 
   // 이미지용 SVG(렌더는 scripts/render-images.js 가 브라우저 canvas 로 PNG 변환)
   const svgDir = P('build', 'svg');

@@ -23,9 +23,13 @@ export function salimPage(data) {
       </span>
       <span class="salim-cta">${active ? '리뷰보기' : '준비 중'}</span>`;
     const search = esc(`${p.name} ${p.desc || ''}`.toLowerCase());
-    return active
-      ? `<a class="salim-card" data-search="${search}" href="${esc(url)}" target="_blank" rel="nofollow sponsored noopener">${inner}</a>`
-      : `<div class="salim-card is-disabled" data-search="${search}" aria-disabled="true">${inner}</div>`;
+    const card = active
+      ? `<a class="salim-card" href="${esc(url)}" target="_blank" rel="nofollow sponsored noopener" data-aff="coupang" data-pos="salim-card" data-item="${esc(p.name)}">${inner}</a>`
+      : `<div class="salim-card is-disabled" aria-disabled="true">${inner}</div>`;
+    const guide = p.guide
+      ? `<a class="salim-guide" href="/guide/${esc(p.guide)}">${esc(p.guide_label || '관련 시공 가이드 보기')} ›</a>`
+      : '';
+    return `<div class="salim-item" data-search="${search}">${card}${guide}</div>`;
   }).join('\n');
 
   const body = `
@@ -39,6 +43,8 @@ export function salimPage(data) {
 .salim-search input{width:100%;font-size:16px;padding:14px 16px 14px 44px;border:1.5px solid #cfe3de;border-radius:999px;outline:none;background:#f4faf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.8-3.8'/%3E%3C/svg%3E") no-repeat 16px 50%;box-shadow:0 4px 16px rgba(15,118,110,.07)}
 .salim-search input:focus{border-color:#0f766e;background-color:#fff}
 .salim-list{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+.salim-item{display:flex;flex-direction:column;gap:4px}
+.salim-guide{align-self:flex-end;font-size:13px;font-weight:700;color:#0f766e;text-decoration:none;padding:2px 6px}
 .salim-card{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #e3ece9;border-radius:18px;padding:11px 12px;text-decoration:none;color:inherit;min-width:0;box-shadow:0 3px 14px rgba(16,42,39,.05);transition:transform .15s,box-shadow .15s,border-color .15s}
 .salim-card:hover{border-color:#99d5c9;box-shadow:0 8px 22px rgba(15,118,110,.12);transform:translateY(-1px)}
 .salim-card:active{transform:scale(.99)}
@@ -65,7 +71,7 @@ export function salimPage(data) {
 <main class="salim-wrap">
   <p class="salim-disclosure">이 페이지는 쿠팡 파트너스 활동의 일환으로, 링크를 통해 구매하시면 일정액의 수수료를 제공받습니다.</p>
   <h1>살림핀다 소개 상품</h1>
-  <p class="salim-sub">영상에서 소개한 상품을 최신순으로 모았습니다. 상품명을 검색해 보세요.</p>
+  <p class="salim-sub">곰팡이 젤, 모헤어 문풍지, 결로 물흡수 테이프처럼 집에서 바로 쓰는 살림 상품을 최신순으로 모았습니다. 상품명을 검색하거나, 상품 아래 가이드에서 시공 순서와 규격을 먼저 확인해 보세요.</p>
   <div class="salim-search">
     <input id="salim-q" type="search" inputmode="search" placeholder="상품명 검색" aria-label="상품명 검색" autocomplete="off">
   </div>
@@ -77,7 +83,7 @@ ${cards}
 <script>
 (function(){
   var q=document.getElementById('salim-q');
-  var cards=[].slice.call(document.querySelectorAll('#salim-list .salim-card'));
+  var cards=[].slice.call(document.querySelectorAll('#salim-list .salim-item'));
   var empty=document.getElementById('salim-empty');
   q.addEventListener('input',function(){
     var v=q.value.trim().toLowerCase(),shown=0;
@@ -93,8 +99,8 @@ ${cards}
 
   return {
     path: '/salim',
-    title: '살림핀다 소개 상품 | 수리핀다',
-    description: '살림핀다 영상에서 소개한 살림 상품 목록입니다. 상품명을 검색해 쿠팡에서 바로 확인할 수 있습니다.',
+    title: '살림핀다 소개 상품: 곰팡이 젤·모헤어 문풍지·결로 테이프 | 수리핀다',
+    description: '바르는 곰팡이 젤, 창문 틈새막이 모헤어 문풍지, 결로방지 물흡수 테이프 등 살림핀다 소개 상품 목록입니다. 관련 시공 가이드와 함께 보고 쿠팡에서 확인할 수 있습니다.',
     body,
   };
 }

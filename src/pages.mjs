@@ -346,6 +346,8 @@ ${isa}
 
 ${guideQaSection(g, S)}
 
+${({ 'bathroom-silicone-redo': '바르는 곰팡이 젤', 'window-frame-weatherstrip': '창문 틈새막이 모헤어 문풍지 5M', 'anti-condensation-paint': '스카치 결로방지 물흡수 테이프 2개' })[g.slug] ? `<section class="salim-box" aria-label="살림핀다 소개 상품"><h2>살림핀다 소개 상품</h2><p>이 작업과 맞는 ${esc(({ 'bathroom-silicone-redo': '바르는 곰팡이 젤', 'window-frame-weatherstrip': '창문 틈새막이 모헤어 문풍지 5M', 'anti-condensation-paint': '스카치 결로방지 물흡수 테이프 2개' })[g.slug])}은 <a href="/salim">살림핀다 소개 상품 페이지</a>에서 확인할 수 있어요.</p></section>` : ''}
+
 ${related}
 
 ${sources}

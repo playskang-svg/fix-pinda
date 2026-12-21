@@ -134,7 +134,8 @@
       if (o) track('isatips_click', { guide: slug });
       return;
     }
-    track('affiliate_click', { aff_type: a.getAttribute('data-aff'), guide: slug || location.pathname, item: a.getAttribute('data-item') || '', position: a.getAttribute('data-pos') || '' });
+    var qs = new URLSearchParams(location.search);
+    track('affiliate_click', { aff_type: a.getAttribute('data-aff'), guide: slug || location.pathname, item: a.getAttribute('data-item') || '', position: a.getAttribute('data-pos') || '', channel: qs.get('utm_source') || qs.get('ref') || 'direct', landing: location.pathname });
   });
 
   // 5) 검색

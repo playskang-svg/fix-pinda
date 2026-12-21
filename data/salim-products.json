@@ -1,26 +1,32 @@
 {
-  "_comment": "살림핀다 소개 상품 목록. 새 상품은 products 맨 위에 추가하거나 added_at을 최신 날짜로 적으면 자동으로 최상단에 옵니다. coupang_url에 실제 쿠팡 파트너스 제휴 링크를 넣어야 카드가 활성화됩니다. 링크가 비어 있으면 '링크 준비 중'으로 비활성 표시됩니다. image는 상품 이미지 주소(없으면 빈칸).",
+  "_comment": "살림핀다 소개 상품 목록. 새 상품은 products 맨 위에 추가하거나 added_at을 최신 날짜로 적으면 자동으로 최상단에 옵니다. coupang_url에 실제 쿠팡 파트너스 제휴 링크를 넣어야 카드가 활성화됩니다. 링크가 비어 있으면 '링크 준비 중'으로 비활성 표시됩니다. image는 상품 이미지 주소(없으면 빈칸). guide에 가이드 slug를 적으면 상품 아래 관련 가이드 링크가 붙습니다.",
   "products": [
     {
       "added_at": "2026-12-21",
       "coupang_url": "https://link.coupang.com/a/jEP9SxEaYK",
       "desc": "욕실 실리콘 검은 곰팡이용 젤형",
       "image": "",
-      "name": "바르는 곰팡이 젤"
+      "name": "바르는 곰팡이 젤",
+      "guide": "bathroom-silicone-redo",
+      "guide_label": "욕실 실리콘·곰팡이 가이드 보기"
     },
     {
       "added_at": "2026-12-20",
       "coupang_url": "https://link.coupang.com/a/joCe2WAwvI",
       "desc": "미닫이 창문 틈 외풍 막이",
       "image": "https://t5a.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/e3ba/40efaab85ac40da6543b682b1f553e5c4914b7202d6a54764f66ef36348c.jpg",
-      "name": "창문 틈새막이 모헤어 문풍지 5M"
+      "name": "창문 틈새막이 모헤어 문풍지 5M",
+      "guide": "window-frame-weatherstrip",
+      "guide_label": "창틀 모헤어 교체 가이드 보기"
     },
     {
       "added_at": "2026-12-19",
       "coupang_url": "https://link.coupang.com/a/jBMKPEGE9c",
       "desc": "겨울 창문 결로 물받이",
       "image": "https://sitem.ssgcdn.com/22/05/02/item/1000053020522_i1_600.jpg",
-      "name": "스카치 결로방지 물흡수 테이프 2개"
+      "name": "스카치 결로방지 물흡수 테이프 2개",
+      "guide": "anti-condensation-paint",
+      "guide_label": "결로 줄이는 가이드 보기"
     }
   ]
 }
