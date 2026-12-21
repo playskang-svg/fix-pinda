@@ -186,10 +186,7 @@
     { "title": "배관 업체 공개 가격표: 변기 막힘·탈거 비용과 하면 안 되는 것", "url": "https://barohasugu.co.kr/services/toilet" },
     { "title": "배관 업체 안내: 변기 막힘 때 피해야 할 것(옷걸이·철사 휘젓기)", "url": "https://m-plumber.co.kr/drain/toilet" },
     { "title": "전문가 견적 플랫폼 공개 가격: 하수구 청소", "url": "https://soomgo.com/prices/%ED%95%98%EC%88%98%EA%B5%AC-%EC%B2%AD%EC%86%8C" },
-    { "title": "한국소비자원 웹진: 욕실세정제, 락스와 함께 쓰면 위험", "url": "https://www.kca.go.kr/webzine/board/view?div=kca_1904&linkId=36&menuId=MENU00307" },
-    { "title": "유튜브 하수구브라더스: 변기 뚫는 가장 확실한 방법", "url": "https://www.youtube.com/watch?v=eRDh2XtUJG0" },
-    { "title": "유튜브 철물박사 TV: 뚫어뻥 공기 빼고 밀착해서 쓰기", "url": "https://www.youtube.com/watch?v=lBjX67oMBBs" },
-    { "title": "유튜브 하수구의제왕: 변기 관통기 사용법과 딱딱한 이물질 주의", "url": "https://www.youtube.com/watch?v=4kT3FFzGUtI" }
+    { "title": "한국소비자원 웹진: 욕실세정제, 락스와 함께 쓰면 위험", "url": "https://www.kca.go.kr/webzine/board/view?div=kca_1904&linkId=36&menuId=MENU00307" }
   ],
   "notes": "업체비: soomgo-prices.json 에 변기 항목이 없어 keywords.json 의 매핑(하수구-청소) 공개 페이지(2026-12-11 확인) 평균 7만/최저 5만/최고 30만 원을 씀. 작업별 구분(관통기 5만 원~, 변기 탈거 20만 원~)은 배관 업체 공개 가격표 기준이고, 영상도 관통기 5~7만, 석션 7~10만, 탈거 20만 내외라고 말함. 자재비: 다나와(2026-12-11) 긴 고무장갑·일회용 장갑 1천~3천 원대 → 3천 원, 비닐봉지는 집에 있는 것으로 봄. 공구비: 피스톤형 압축식 뚫어뻥 6천~7천 원대(고급형 2만 원대), 양변기 관통기 1m 5천~1만 2천 원대 → 1만 5천 원(바가지는 집에 있는 것으로 봄). 수위 10cm 기준과 끓는 물 금지는 제조사 문서를 정리한 블로그 글과 배관 업체 안내로 확인, 제조사 원문 페이지는 직접 못 찾음. 물티슈는 '화장실용(변기에 버릴 수 있다고 표시된)' 제품 논란(국내 시험 표준 없음, 2026-05 경향신문 칼럼)이 있어 본문은 '일반 물티슈'로 한정. 영상의 변기솔+비닐봉지 방법은 대안으로만 소개하고 '효과 세 배' 같은 영상 속 표현은 옮기지 않음. 압축기 사용 요령(공기 빼고 밀착, 당길 때 힘)은 철물박사 TV 영상과 업체 안내를 함께 참고."
 }

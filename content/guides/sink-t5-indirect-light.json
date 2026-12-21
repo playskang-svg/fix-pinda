@@ -132,9 +132,7 @@
     { "title": "조명 방문시공 비용(출장비·T5·배선 작업), 렛츠", "url": "https://lets.lighting/expert_calculator_inhome" },
     { "title": "제품별 설치비(간접조명 T5·출장비), 찐램프", "url": "https://jjinlamp.co.kr/_wg/import/mh_delivery.html" },
     { "title": "LED T5 제품 연결 방법(1.2m 기준 최대 5개), 디케이엘이디", "url": "https://m.dkled.kr/product/detail.html?cate_no=1&display_group=6&product_no=5717" },
-    { "title": "전기공사업법 시행령 제5조(경미한 전기공사 등), 국가법령정보센터", "url": "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1030529541" },
-    { "title": "유튜브: T5 간접조명 설치 (히트조명)", "url": "https://www.youtube.com/watch?v=POxRan5DAbg" },
-    { "title": "유튜브: 싱크대 상부장 센서 간접조명 설치 (라이트포유)", "url": "https://www.youtube.com/watch?v=lNlxviH-BNw" }
+    { "title": "전기공사업법 시행령 제5조(경미한 전기공사 등), 국가법령정보센터", "url": "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1030529541" }
   ],
   "notes": "자재비 = T5 1200mm 2개 약 1.6만(조명몰 표기: 고효율 1200mm 12,900원, 3P 1200mm 15,900원, 저가형은 더 쌈) + 중간 스위치 코드 2,200~3,500원 + 연결잭 약 1천 = 약 2만. 공구비 = 줄자 약 5천 + 드라이버 약 5천, 드릴은 선택. 업체비: 렛츠 공개표(출장비 렛츠 제품 2.5만·타사 제품 3.5만, T-5 개당 5천, 배선 M당 1.5만)와 찐램프(출장 4만~5만, T5 개당 5천, VAT 별도)를 보고 T5 2~3개 기준 3.5만~7만으로 잡음. 플랫폼 '조명 인테리어'(최소 4만·평균 25만)는 우물천장 등 큰 작업까지 묶인 값이라 이 작업에는 과해서 참고만 함. 영상(히트조명)은 스튜디오라 싱크대 정면에 달았고, 상부장 아래 설치는 말로만 설명함. 영상에 차단기 장면이 없어 플러그형으로 범위를 좁히고 직결은 업체로 넘김. 클립 나사 길이·바닥판 두께는 제품·가구마다 달라 숫자를 쓰지 않음. 양면테이프가 떨어질 수 있다는 점은 라이트포유 영상(lNlxviH-BNw) 설명 기준. 2핀·3핀 비호환은 조명몰 부속이 핀 규격별로 따로 팔리는 것 기준. 에이스하드웨어 영상(jrgWZvS1nSQ, 41만 회)은 후드 등 전선에 직결하는 방식이라 난이도 2 글과 맞지 않아 쓰지 않음."
 }
