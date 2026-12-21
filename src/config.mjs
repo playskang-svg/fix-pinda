@@ -127,6 +127,11 @@ export const CATEGORY_META = {
   electric: { icon: 'bolt', color: '#B45309', intro: '전기 작업은 차단기를 내리고 검전기로 확인한 뒤에 시작해요. 기구 교체는 셀프로 되지만, 새 회로·차단기 증설은 전기공사업 등록 업체에 맡겨야 해요.' },
 };
 
+// 잘못 알려진 가이드 주소 → 실제 가이드 주소 (301). 실제 slug는 content/keywords.json 기준이다.
+export const GUIDE_ALIAS_MAP = {
+  'window-mohair-weatherstrip': '/guide/window-frame-weatherstrip',
+};
+
 // 옛 사이트(EmDash) 주소 → 새 주소 (301)
 export const OLD_CATEGORY_MAP = {
   door: '/category/window', 'window-sash': '/category/window', tile: '/category/bathroom', bathroom: null,

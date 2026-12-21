@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { SITE, OLD_CATEGORY_MAP, OLD_SERVICE_MAP } from '../src/config.mjs';
+import { SITE, OLD_CATEGORY_MAP, OLD_SERVICE_MAP, GUIDE_ALIAS_MAP } from '../src/config.mjs';
 import { layout } from '../src/layout.mjs';
 import { guidePage, homePage, categoryPage, phasePage, allGuidesPage, partnerPage, aboutPage, privacyPage, notFoundPage } from '../src/pages.mjs';
 import { flowSvg, ogSvg, siteOgSvg } from '../src/flow.mjs';
@@ -157,6 +157,10 @@ async function main() {
     for (const q of qa) await add({ ...qaPage(q, S), noindex: !q._index });
   }
   const salimData = await readJson(P('data/salim-products.json'), { products: [] });
+  // 살림 상품 아래 가이드 링크가 없는 slug를 가리키면 404가 되므로 빌드에서 막는다.
+  for (const p of salimData.products || []) {
+    if (p.guide && !bySlug[p.guide]) throw new Error(`살림 상품 "${p.name}"의 가이드 slug가 없습니다: ${p.guide}`);
+  }
   await add(salimPage(salimData));
   await add(partnerPage());
   await add(aboutPage(S));
@@ -234,6 +238,10 @@ async function main() {
   const redirects = {};
   const old = await readJson(P('content/ref/old-urls.json'), { categories: [], services: [], regions: [] });
   for (const k of old.categories) { const v = OLD_CATEGORY_MAP[k]; if (v !== null) redirects[`/category/${k}`] = v || '/'; }
+  for (const [k, v] of Object.entries(GUIDE_ALIAS_MAP)) {
+    if (!bySlug[v.slice(7)]) throw new Error(`가이드 별칭 대상이 없습니다: ${k} -> ${v}`);
+    redirects[`/guide/${k}`] = v;
+  }
   const oldServices = {};
   for (const s of old.services) oldServices[s] = OLD_SERVICE_MAP[s] || '/';
   for (const [s, v] of Object.entries(OLD_SERVICE_MAP)) oldServices[s] = v;
