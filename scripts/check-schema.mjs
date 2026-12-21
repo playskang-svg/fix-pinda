@@ -1,4 +1,4 @@
-// 가이드 페이지 구조화 데이터 점검: HowTo 단계, Breadcrumb, 외부 영상 임베드 없음
+// 가이드 페이지 구조화 데이터 점검: HowTo 단계, Breadcrumb, 유튜브 임베드·링크 없음
 // node scripts/check-schema.mjs
 import fs from 'node:fs';
 
@@ -12,7 +12,7 @@ for (const f of fs.readdirSync('dist/guide')) {
   const type = (t) => g.find((x) => [].concat(x['@type']).includes(t));
   n++;
   if (type('VideoObject')) bad.push(f + ' VideoObject 있음');
-  if (/youtube\.com\/embed|youtube-nocookie\.com\/embed|i\.ytimg\.com/.test(h)) bad.push(f + ' 외부 영상 임베드 있음');
+  if (/youtube\.com|youtube-nocookie\.com|youtu\.be|i\.ytimg\.com/i.test(h)) bad.push(f + ' 유튜브 임베드·링크 있음');
   const ht = type('HowTo');
   if (!ht || !(ht.step || []).length) bad.push(f + ' HowTo 단계 없음');
   else if (ht.step.some((s) => !s.name || !s.text)) bad.push(f + ' HowTo 단계 빈 칸');

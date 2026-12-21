@@ -9,6 +9,15 @@ import { guideQaSection } from './qa.mjs';
 import { zipdocBanner, cleanBanner, pickClean } from './zipdoc.mjs';
 
 const REL_AFF = 'sponsored nofollow noopener';
+// 남의 유튜브 영상은 임베드도, 참고자료 링크로도 싣지 않는다(대표님 지시 2026-12-21).
+const isYoutubeUrl = (url) => {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === 'youtu.be' || host.endsWith('.youtu.be')
+      || host === 'youtube.com' || host.endsWith('.youtube.com')
+      || host === 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com');
+  } catch { return /youtube|youtu\.be/i.test(String(url || '')); }
+};
 const AD_QUOTE = '<p class="adn">외부 견적 비교 서비스로 이동해요. 견적 요청은 무료이며, 이 링크로 요청하면 수리핀다가 제휴 수수료를 받을 수 있어요.</p>';
 
 const PHASE_REF_MSG = {
@@ -232,11 +241,12 @@ ${g.faq.map((f) => `<details><summary>${esc(f.q)}</summary><div class="faq-a">${
 ${isaRel.length ? `<ul class="isa-more">${isaRel.map((s) => `<li><a href="${esc(isatipsUrl('/articles/' + s, g, g.moving_phase))}" target="_blank" rel="noopener">${esc(ISATIPS.titles[s])}</a></li>`).join('')}</ul>` : ''}
 </aside>`;
 
+  const sourceList = (g.sources || []).filter((s) => s && s.url && !isYoutubeUrl(s.url));
   const sources = `<section class="sources" aria-labelledby="src-h">
 <h2 id="src-h">참고한 자료</h2>
-<ul>${(g.sources || []).map((s) => isQuoteHost(s.url)
+${sourceList.length ? `<ul>${sourceList.map((s) => isQuoteHost(s.url)
     ? `<li><a href="${esc(lpDeep(s.url, 'fix_' + g.slug + '_src'))}" target="_blank" rel="sponsored nofollow noopener" data-aff="quote" data-pos="source">${esc(s.title)}</a> <small>(제휴 링크)</small></li>`
-    : `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.title)}</a></li>`).join('')}</ul>
+    : `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.title)}</a></li>`).join('')}</ul>` : ''}
 <p class="src-note">업체 비용은 ${esc(pc.source_label)}(${esc(pc.checked)} 확인), 재료비는 흔한 판매가로 계산한 대략값이에요. 지역과 현장 상태에 따라 달라질 수 있어요.</p>
 ${(g.related_keywords || []).length ? `<p class="kw">함께 찾는 말: ${g.related_keywords.map((k) => `<span>${esc(k)}</span>`).join('')}</p>` : ''}
 <p class="upd">마지막 업데이트 ${krDate(g._updated)} · 수리핀다 편집팀 · <a href="/about#standards">작성 기준</a> · <a href="/partner?type=correction&amp;guide=${esc(g.slug)}">내용 오류 제보</a></p>
