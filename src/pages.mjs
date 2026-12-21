@@ -316,6 +316,16 @@ ${flowHtml(g)}
 
 ${photo}
 
+${g.slug === 'window-frame-weatherstrip' ? `<section id="clip" aria-labelledby="clip-h">
+<h2 id="clip-h">9초 시공 클립으로 먼저 보기</h2>
+<figure class="guide-clip">
+<video src="/video/window-mohair-clip.mp4" poster="/img/cards/draft.webp" width="540" height="960" controls autoplay muted loop playsinline preload="metadata" aria-label="창가 틈을 찾고 접착 모헤어를 붙인 뒤 창 닫힘을 확인하는 9초 시공 클립"></video>
+<figcaption>창가만 춥다면 틈부터 찾고, 홈 없는 틈은 접착 모헤어로 보강한 뒤 창이 닫히는지 확인하세요. 수리핀다 제작 참고 클립(AI 생성 장면 포함)입니다.</figcaption>
+</figure>
+<p class="clip-cta"><a class="btn btn-buy" href="https://link.coupang.com/a/joCe2WAwvI" rel="${REL_AFF}" target="_blank" data-aff="coupang" data-pos="clip-coupang" data-item="창문 틈새막이 모헤어 문풍지 5M">영상 속 모헤어 문풍지 가격 보기</a></p>
+<p class="src-note">이 링크는 쿠팡 파트너스 활동의 일환으로, 구매하시면 일정액의 수수료를 제공받습니다. 끼움형 모헤어는 아래 준비물에서 바닥 폭(6.4mm·6.7mm)을 먼저 확인하세요.</p>
+</section>` : ''}
+
 ${midBuy}
 
 ${steps}

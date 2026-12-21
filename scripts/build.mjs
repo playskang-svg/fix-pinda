@@ -114,6 +114,19 @@ async function main() {
   // dist 초기화 + public 복사
   await fs.rm(DIST, { recursive: true, force: true });
   await copyDir(P('public'), DIST);
+  // 자체 제작 영상은 텍스트(.b64)로 보관하고 빌드 때 mp4로 풀어 호스팅한다
+  async function decodeB64(dir) {
+    for (const e of await fs.readdir(dir, { withFileTypes: true })) {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) await decodeB64(f);
+      else if (e.name.endsWith('.b64')) {
+        const b64 = (await fs.readFile(f, 'utf8')).replace(/\s/g, '');
+        await fs.writeFile(f.slice(0, -4), Buffer.from(b64, 'base64'));
+        await fs.rm(f);
+      }
+    }
+  }
+  await decodeB64(DIST);
 
   // CSS/JS 해시 파일
   const css = await fs.readFile(P('src/assets/site.css'), 'utf8');
