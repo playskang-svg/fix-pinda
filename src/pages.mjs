@@ -27,8 +27,9 @@ const PHASE_REF_MSG = {
   'SEASON_WINTER': '이 작업은 <b>찬 바람이 들기 전(10~11월)</b>에 해 두면 외풍·결로 대비에 도움이 돼요.',
 };
 
-export const guideTitle = (g) => `${g.h1}: 난이도·비용·준비물 | 수리핀다`;
+export const guideTitle = (g) => (g.pro_cost ? `${g.h1}: 난이도·비용·준비물 | 수리핀다` : `${g.h1}: 순서·준비물·주의점 | 수리핀다`);
 export function guideDescription(g) {
+  if (!g.pro_cost) return `처음 해도 약 ${minutesLabel(g.estimated_minutes)}. ${g.keyword} 순서를 순서도와 단계별로 정리했어요. 준비물 규격과 소재별 주의점까지.`;
   const pro = `${manwon(g.pro_cost.min)}~${manwon(g.pro_cost.max)}`;
   if (g.difficulty >= 4) return `${g.keyword}, 직접 해도 될까요? 셀프 난이도 ${g.difficulty}/5. 업체 비용 ${pro}(출장비 포함)과 위험 요소, 필요한 공구·순서를 정리했어요.`;
   return `처음 해도 약 ${minutesLabel(g.estimated_minutes)}. ${g.keyword} 순서를 사진과 순서도로 정리했어요. 셀프 재료비 약 ${manwon(g.material_cost_est)} vs 업체 ${pro} 비교, 필수 자재 규격까지.`;
@@ -51,7 +52,7 @@ export function guideCard(g, S, { showCat = true, showQuote = false } = {}) {
   const gearBtn = g.difficulty < 5
     ? `<a class="gc-qbtn" style="background:var(--brand-l);border-color:var(--brand-m);color:var(--brand-d)" href="/guide/${g.slug}#gear" data-aff="coupang" data-pos="card-gear">준비물 목록보기 →</a>`
     : '';
-  const qBtn = showQuote
+  const qBtn = showQuote && g.soomgo
     ? `<a class="gc-qbtn" href="${esc(quoteLink(g.soomgo, 'fix_card_' + g.slug))}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="card-direct">${esc(g.keyword)} 빠른 무료 견적 →</a>`
     : '';
   return `<li class="gc-item"><a class="gc" href="/guide/${g.slug}">
@@ -60,7 +61,7 @@ export function guideCard(g, S, { showCat = true, showQuote = false } = {}) {
 ${showCat ? `<span class="gk">${esc(cat.name)}</span>` : ''}
 <span class="gt">${esc(g.h1)}</span>
 ${hint ? `<span class="ghint">${esc(hint)}</span>` : ''}
-<span class="gd-bar"><span class="gd-diy">셀프 약 ${manwon(g.material_cost_est)}</span><span class="gd-pro">업체 ${manwon(g.pro_cost.min)}~</span></span>
+${g.material_cost_est != null && g.pro_cost ? `<span class="gd-bar"><span class="gd-diy">셀프 약 ${manwon(g.material_cost_est)}</span><span class="gd-pro">업체 ${manwon(g.pro_cost.min)}~</span></span>` : `<span class="gd-bar"><span class="gd-diy">약 ${minutesLabel(g.estimated_minutes)}</span><span class="gd-pro">준비물·순서 정리</span></span>`}
 </span>
 </a>${gearBtn}${qBtn}</li>`;
 }
@@ -139,6 +140,8 @@ ${linked.length ? '<p class="disc" id="disclosure">이 포스팅은 쿠팡 파�
 }
 
 function proSection(g, quoteUrl) {
+  // 업체 견적 대상이 아닌 가이드(생활·살림 등)는 견적 섹션을 숨긴다
+  if (!g.pro_cost || !g.soomgo) return '';
   const pc = g.pro_cost;
   const lead = g.difficulty >= 4
     ? '배관·배선·타공이 들어가는 작업은 실패하면 누수나 안전 문제로 번질 수 있어요. 직접 업체를 하나씩 찾아 전화하기보다, 같은 조건으로 여러 곳의 견적을 빠르게 받아보고 비교해 결정하는 것이 합리적이에요.'
@@ -163,8 +166,8 @@ export function guidePage(g, S) {
   const description = guideDescription(g);
   const crumbs = [{ name: '홈', path: '/' }, { name: cat.name, path: `/category/${g.category}` }, { name: g.h1, path }];
   const quoteUrl = quoteLink(g.soomgo, 'fix_' + g.slug);
-  const pc = g.pro_cost;
-  const save = pc.min - g.material_cost_est;
+  const pc = g.pro_cost || null;
+  const save = pc && g.material_cost_est != null ? pc.min - g.material_cost_est : 0;
   const ret = ISATIPS.phaseReturn[g.moving_phase];
   const isaRel = (ISATIPS.related[g.slug] || []).filter((s) => ISATIPS.titles[s]);
 
@@ -173,7 +176,7 @@ export function guidePage(g, S) {
   const midGear = linkedGear.find(({ it, L }) => /필수/.test(it.kind) && (!topGear || L.short_link !== topGear.L.short_link)) || topGear;
   const cta = g.difficulty >= 5
     ? `<a class="btn btn-pro" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">전문가 무료 견적 빠르게 받기</a>`
-    : `${topGear ? `<a class="btn btn-buy" href="${esc(topGear.L.short_link)}" rel="${REL_AFF}" target="_blank" data-aff="coupang" data-pos="top-coupang" data-item="${esc(topGear.it.name)}">쿠팡에서 준비물 가격 보기</a>` : '<a class="btn btn-buy" href="#gear" data-pos="top-gear">준비물 목록보기</a>'}<a class="btn btn-ghost" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">맡기면 얼마? 무료 견적</a>`;
+    : `${topGear ? `<a class="btn btn-buy" href="${esc(topGear.L.short_link)}" rel="${REL_AFF}" target="_blank" data-aff="coupang" data-pos="top-coupang" data-item="${esc(topGear.it.name)}">쿠팡에서 준비물 가격 보기</a>` : '<a class="btn btn-buy" href="#gear" data-pos="top-gear">준비물 목록보기</a>'}${g.soomgo ? `<a class="btn btn-ghost" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="top">맡기면 얼마? 무료 견적</a>` : ''}`;
   const midBuy = buyStrip(midGear, 'mid-coupang', '시작 전에 핵심 준비물부터 챙기세요');
   const finalBuy = buyStrip(topGear, 'final-coupang', '직접 하기로 정했다면, 핵심 준비물부터');
 
@@ -181,8 +184,8 @@ export function guidePage(g, S) {
   const photo = `<section id="photo" aria-labelledby="photo-h">
 <h2 id="photo-h">사진으로 먼저 보기</h2>
 <figure class="guide-photo">
-<img src="${esc(photoThumb.src)}" alt="${esc(g.h1)} 작업 사진" width="800" height="450" loading="lazy" decoding="async"${photoThumb.external ? ' referrerpolicy="no-referrer"' : ''}>
-<figcaption><strong>${esc(g.keyword)}</strong><span>${esc(g.scope)}</span></figcaption>
+<img src="${esc(photoThumb.src)}" alt="${esc(g.h1)}${g.slug === 'knit-lint-remover-guide' ? ' 생성 일러스트' : ' 작업 사진'}" width="800" height="450" loading="lazy" decoding="async"${photoThumb.external ? ' referrerpolicy="no-referrer"' : ''}>
+<figcaption><strong>${esc(g.keyword)}</strong><span>${esc(g.scope)}${g.slug === 'knit-lint-remover-guide' ? ' (이미지는 생성 일러스트로, 실제 사용 장면이 아니에요)' : ''}</span></figcaption>
 </figure>
 </section>`;
   const totalSteps = (g.steps || []).length;
@@ -247,7 +250,7 @@ ${isaRel.length ? `<ul class="isa-more">${isaRel.map((s) => `<li><a href="${esc(
 ${sourceList.length ? `<ul>${sourceList.map((s) => isQuoteHost(s.url)
     ? `<li><a href="${esc(lpDeep(s.url, 'fix_' + g.slug + '_src'))}" target="_blank" rel="sponsored nofollow noopener" data-aff="quote" data-pos="source">${esc(s.title)}</a> <small>(제휴 링크)</small></li>`
     : `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.title)}</a></li>`).join('')}</ul>` : ''}
-<p class="src-note">업체 비용은 ${esc(pc.source_label)}(${esc(pc.checked)} 확인), 재료비는 흔한 판매가로 계산한 대략값이에요. 지역과 현장 상태에 따라 달라질 수 있어요.</p>
+${pc ? `<p class="src-note">업체 비용은 ${esc(pc.source_label)}(${esc(pc.checked)} 확인), 재료비는 흔한 판매가로 계산한 대략값이에요. 지역과 현장 상태에 따라 달라질 수 있어요.</p>` : ''}
 ${(g.related_keywords || []).length ? `<p class="kw">함께 찾는 말: ${g.related_keywords.map((k) => `<span>${esc(k)}</span>`).join('')}</p>` : ''}
 <p class="upd">마지막 업데이트 ${krDate(g._updated)} · 수리핀다 편집팀 · <a href="/about#standards">작성 기준</a> · <a href="/partner?type=correction&amp;guide=${esc(g.slug)}">내용 오류 제보</a></p>
 </section>`;
@@ -271,11 +274,11 @@ ${crumbsHtml(crumbs)}
 </div>
 </div>
 <nav class="g-jump" aria-label="가이드 바로가기">
-<a href="#spec-h">비용·난이도</a>
+<a href="#spec-h">${pc ? '비용·난이도' : '난이도·시간'}</a>
 <a href="#flow">순서도</a>
 <a href="#steps">따라 하기(${totalSteps})</a>
 <a href="#gear">준비물</a>
-<a href="#pro">무료 견적</a>
+${pc && g.soomgo ? '<a href="#pro">무료 견적</a>' : ''}
 </nav>
 <p class="g-ad">이 글에는 제휴 링크가 있어요. 링크로 구매하거나 견적을 요청하면 수리핀다가 수수료를 받을 수 있어요. <a href="/about#disclosure">자세히</a></p>
 </header>
@@ -287,7 +290,7 @@ ${crumbsHtml(crumbs)}
 <div><dt>소요 시간</dt><dd>약 ${minutesLabel(g.estimated_minutes)} <small>처음 기준</small></dd></div>
 <div class="span2"><dt>작업 범위</dt><dd>${esc(g.scope)}</dd></div>
 </dl>
-<table class="cost">
+${pc ? `<table class="cost">
 <caption>셀프 vs 업체 비용 비교</caption>
 <thead><tr><th scope="col"><span class="sr-only">항목</span></th><th scope="col">직접 하면</th><th scope="col">맡기면</th></tr></thead>
 <tbody>
@@ -295,7 +298,7 @@ ${crumbsHtml(crumbs)}
 <tr><th scope="row">공구</th><td>${g.tool_cost_est > 0 ? `없으면 +약 ${manwon(g.tool_cost_est)}` : '거의 필요 없음'}</td><td>업체가 준비</td></tr>
 <tr><th scope="row">시간</th><td>약 ${minutesLabel(g.estimated_minutes)}</td><td>방문 일정 조율</td></tr>
 </tbody>
-</table>
+</table>` : ''}
 ${save > 0 && g.difficulty <= 3 ? `<p class="save">공구가 있다면 업체 최저 비용보다 <strong>약 ${manwon(save)}</strong> 덜 들어요.</p>` : ''}
 <div class="decide">
 <div class="decide-diy"><h3>직접 해도 되는 경우</h3><ul>${(g.diy_ok || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -346,7 +349,7 @@ ${isa}
 
 ${guideQaSection(g, S)}
 
-${({ 'bathroom-silicone-redo': '바르는 곰팡이 젤', 'window-frame-weatherstrip': '창문 틈새막이 모헤어 문풍지 5M', 'anti-condensation-paint': '스카치 결로방지 물흡수 테이프 2개' })[g.slug] ? `<section class="salim-box" aria-label="살림핀다 소개 상품"><h2>살림핀다 소개 상품</h2><p>이 작업과 맞는 ${esc(({ 'bathroom-silicone-redo': '바르는 곰팡이 젤', 'window-frame-weatherstrip': '창문 틈새막이 모헤어 문풍지 5M', 'anti-condensation-paint': '스카치 결로방지 물흡수 테이프 2개' })[g.slug])}은 <a href="/salim">살림핀다 소개 상품 페이지</a>에서 확인할 수 있어요.</p></section>` : ''}
+${({ 'bathroom-silicone-redo': '바르는 곰팡이 젤', 'window-frame-weatherstrip': '창문 틈새막이 모헤어 문풍지 5M', 'anti-condensation-paint': '스카치 결로방지 물흡수 테이프 2개', 'knit-lint-remover-guide': '보풀제거기' })[g.slug] ? `<section class="salim-box" aria-label="살림핀다 소개 상품"><h2>살림핀다 소개 상품</h2><p>이 작업과 맞는 ${esc(({ 'bathroom-silicone-redo': '바르는 곰팡이 젤', 'window-frame-weatherstrip': '창문 틈새막이 모헤어 문풍지 5M', 'anti-condensation-paint': '스카치 결로방지 물흡수 테이프 2개', 'knit-lint-remover-guide': '보풀제거기' })[g.slug])}은 <a href="/salim">살림핀다 소개 상품 페이지</a>에서 확인할 수 있어요.</p></section>` : ''}
 
 ${related}
 
@@ -355,7 +358,7 @@ ${sources}
 </article>
 <div class="sticky" id="sticky" hidden>
 ${topGear ? `<a class="btn btn-buy" href="${esc(topGear.L.short_link)}" rel="${REL_AFF}" target="_blank" data-aff="coupang" data-pos="sticky-coupang" data-item="${esc(topGear.it.name)}">쿠팡 가격 보기</a>` : ''}
-<a class="btn ${g.difficulty < 5 ? 'btn-ghost' : 'btn-pro'}" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="sticky">무료 견적 비교</a>
+${g.soomgo ? `<a class="btn ${g.difficulty < 5 ? 'btn-ghost' : 'btn-pro'}" href="${esc(quoteUrl)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="sticky">무료 견적 비교</a>` : ''}
 </div>`;
 
   return {
@@ -442,7 +445,7 @@ export function homePage(S) {
   const pickCards = popularPicks.map((g, i) => {
     const th = guideThumb(g, S);
     const refAttr = th.external ? ' referrerpolicy="no-referrer"' : '';
-    return `<a class="pk" href="/guide/${g.slug}"${i >= pickInitial ? ' data-more-item="home-picks" hidden' : ''}><span class="pki${th.isPhoto ? ' photo' : ''}"><img src="${esc(th.src)}" alt="${esc(g.h1)}" width="150" height="150" loading="lazy" decoding="async"${refAttr}></span><b>${esc(g.keyword)}</b><span>셀프 약 ${manwon(g.material_cost_est)} · 업체 ${manwon(g.pro_cost.min)}~</span></a>`;
+    return `<a class="pk" href="/guide/${g.slug}"${i >= pickInitial ? ' data-more-item="home-picks" hidden' : ''}><span class="pki${th.isPhoto ? ' photo' : ''}"><img src="${esc(th.src)}" alt="${esc(g.h1)}" width="150" height="150" loading="lazy" decoding="async"${refAttr}></span><b>${esc(g.keyword)}</b><span>${g.material_cost_est != null && g.pro_cost ? `셀프 약 ${manwon(g.material_cost_est)} · 업체 ${manwon(g.pro_cost.min)}~` : `약 ${minutesLabel(g.estimated_minutes)} · 준비물 정리`}</span></a>`;
   }).join('');
   const pickRest = Math.max(0, popularPicks.length - pickInitial);
 
@@ -615,7 +618,7 @@ export function categoryPage(key, S) {
   const svcs = servicesForCategory(key);
   const groups = [[1, 2, '쉬움: 기본 공구로 하루 안에'], [3, 3, '보통: 측정·차단·호환 확인이 필요해요'], [4, 5, '어려움: 견적부터 받아 보세요']];
 
-  const ctabs = `<nav class="ctabs" aria-label="분야 이동">${Object.entries(S.cats).map(([k, x]) => `<a href="/category/${k}"${k === key ? ' class="on" aria-current="page"' : ''}>${esc(x.name)}</a>`).join('')}<a href="/guides">전체 50편</a></nav>`;
+  const ctabs = `<nav class="ctabs" aria-label="분야 이동">${Object.entries(S.cats).map(([k, x]) => `<a href="/category/${k}"${k === key ? ' class="on" aria-current="page"' : ''}>${esc(x.name)}</a>`).join('')}<a href="/guides">전체 ${S.guides.length}편</a></nav>`;
 
   const body = `<div class="ns"><div class="wrap">
 ${crumbsHtml(crumbs)}
@@ -633,18 +636,18 @@ ${groups.map(([lo, hi, label]) => {
     const gs = list.filter((g) => g.difficulty >= lo && g.difficulty <= hi);
     return gs.length ? `<section class="hsec group"><div class="sh"><h2>${label} <small>${gs.length}</small></h2></div><ul class="glist">${gs.map((g) => guideCard(g, S, { showCat: false, showQuote: lo >= 4 })).join('')}</ul></section>` : '';
   }).join('\n')}
-<section class="hsec" aria-labelledby="cat-q-h">
+${svcs.length ? `<section class="hsec" aria-labelledby="cat-q-h">
 <div class="sh"><h2 id="cat-q-h">${esc(c.name)} 시공별 빠른 무료 견적</h2></div>
 <p class="shs">지역 업체를 일일이 찾아 연락할 수도 있지만, <strong>필요한 시공 항목을 골라 여러 업체의 견적을 빠르게 받아보고 결정하는 것이 합리적이에요.</strong></p>
 <div class="qgrid">${svcs.map((s) => serviceQuoteCard(s, `fix_cat_${key}`)).join('')}</div>
 ${AD_QUOTE}
-</section>
+</section>` : ''}
 
-<aside class="cat-pro">
+${svcs.length ? `<aside class="cat-pro">
 <p><strong>직접 하기 어렵다면</strong> ${esc(c.name)} 작업은 한 번에 여러 업체 견적을 빠르게 받아보고 비교해 결정하는 것이 합리적이에요.</p>
 <a class="btn btn-pro" href="${esc(quote)}" rel="${REL_AFF}" target="_blank" data-aff="quote" data-pos="category">전문가 무료 견적 비교하기</a>
 <p class="disc">외부 견적 비교 서비스로 이동해요. 이 링크로 요청하면 수리핀다가 제휴 수수료를 받을 수 있어요.</p>
-</aside>
+</aside>` : ''}
 ${zipdocBanner('category-' + key, { variant: 'card' })}
 <nav class="other" aria-label="다른 분야"><h2>다른 분야·시점</h2><ul class="chips">${Object.entries(S.cats).filter(([k]) => k !== key).map(([k, x]) => `<li><a href="/category/${k}">${esc(x.name)}</a></li>`).join('')}${Object.values(S.phases).map((p) => `<li><a href="/phase/${p.slug}">${esc(p.name)}</a></li>`).join('')}</ul></nav>
 </div></div>`;

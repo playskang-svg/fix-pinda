@@ -78,7 +78,7 @@ export function flowSvg(g, catName) {
   const titleLines = wrap(g.h1, 33, 1);
   out += t(M, 62, titleLines[0], 33, { w: 800 });
   out += t(W - M, 60, '수리핀다 fix.pinda.kr', 20, { w: 800, c: '#C2410C', a: 'end' });
-  out += t(M, 96, `한눈에 보는 순서 · 난이도 ${stars(g.difficulty)} ${DIFF_LABEL[g.difficulty]} · 약 ${minutesLabel(g.estimated_minutes)} · 셀프 재료비 약 ${manwon(g.material_cost_est)}`, 18, { w: 600, c: '#57534E' });
+  out += t(M, 96, `한눈에 보는 순서 · 난이도 ${stars(g.difficulty)} ${DIFF_LABEL[g.difficulty]} · 약 ${minutesLabel(g.estimated_minutes)}${g.material_cost_est != null ? ` · 셀프 재료비 약 ${manwon(g.material_cost_est)}` : ''}`, 18, { w: 600, c: '#57534E' });
   // 단계 상자
   f.stages.forEach((s, i) => {
     const x = M + i * (bw + GAP);
@@ -135,7 +135,7 @@ export function ogSvg(g, catName) {
   const chips = [
     `난이도 ${stars(g.difficulty)}`,
     `약 ${minutesLabel(g.estimated_minutes)}`,
-    `셀프 ${manwon(g.material_cost_est)} vs 업체 ${manwon(g.pro_cost.min)}~`,
+    ...(g.material_cost_est != null && g.pro_cost ? [`셀프 ${manwon(g.material_cost_est)} vs 업체 ${manwon(g.pro_cost.min)}~`] : []),
   ];
   let x = 80;
   for (const c of chips) {

@@ -31,26 +31,30 @@ export function validate(g, file = "") {
   need(Number.isInteger(g.difficulty) && g.difficulty >= 1 && g.difficulty <= 5, `difficulty 1~5 정수`);
   need(Number.isInteger(g.estimated_minutes) && g.estimated_minutes > 0 && g.estimated_minutes <= 600, `estimated_minutes 정수`);
   need(typeof g.scope === "string" && len(g.scope) >= 5, `scope 필요`);
-  need(Number.isInteger(g.material_cost_est) && g.material_cost_est >= 0, `material_cost_est 정수(원)`);
-  need(Number.isInteger(g.tool_cost_est) && g.tool_cost_est >= 0, `tool_cost_est 정수(원)`);
-  const pc = g.pro_cost || {};
-  need(Number.isInteger(pc.min) && Number.isInteger(pc.max) && pc.min > 0 && pc.max >= pc.min, `pro_cost.min/max 정수, min<=max`);
-  need(pc.basis && pc.source_label && /^https?:\/\//.test(pc.source_url || "") && /^\d{4}-\d{2}-\d{2}$/.test(pc.checked || ""), `pro_cost.basis/source_label/source_url/checked 필요`);
+  need(g.material_cost_est == null || (Number.isInteger(g.material_cost_est) && g.material_cost_est >= 0), `material_cost_est 정수(원) 또는 비움`);
+  need(g.tool_cost_est == null || (Number.isInteger(g.tool_cost_est) && g.tool_cost_est >= 0), `tool_cost_est 정수(원) 또는 비움`);
+  if (g.pro_cost != null) {
+    const pc = g.pro_cost;
+    need(Number.isInteger(pc.min) && Number.isInteger(pc.max) && pc.min > 0 && pc.max >= pc.min, `pro_cost.min/max 정수, min<=max`);
+    need(pc.basis && pc.source_label && /^https?:\/\//.test(pc.source_url || "") && /^\d{4}-\d{2}-\d{2}$/.test(pc.checked || ""), `pro_cost.basis/source_label/source_url/checked 필요`);
+  }
   need(len(g.summary) >= 120 && len(g.summary) <= 220, `summary 120~220자 (현재 ${len(g.summary)})`);
   need(Array.isArray(g.intro) && g.intro.length >= 2 && g.intro.length <= 3, `intro 2~3문단`);
   need(Array.isArray(g.diy_ok) && g.diy_ok.length >= 3 && g.diy_ok.length <= 4, `diy_ok 3~4개`);
   need(Array.isArray(g.call_pro) && g.call_pro.length >= 3 && g.call_pro.length <= 4, `call_pro 3~4개`);
-  const y = g.youtube || {};
-  need(/^[A-Za-z0-9_-]{11}$/.test(y.video_id || ""), `youtube.video_id 11자`);
-  need(y.title && y.channel && /^\d{4}-\d{2}-\d{2}$/.test(y.publish_date || ""), `youtube.title/channel/publish_date`);
-  need(Number.isInteger(y.duration_seconds) && y.duration_seconds >= 60, `youtube.duration_seconds 60 이상(쇼츠 제외)`);
-  need(Number.isInteger(y.view_count), `youtube.view_count 정수`);
-  need(Array.isArray(y.timestamps) && y.timestamps.length >= 3 && y.timestamps.length <= 6, `youtube.timestamps 3~6개`);
-  (y.timestamps || []).forEach((t, i) => {
-    need(Number.isInteger(t.start) && Number.isInteger(t.end) && t.start < t.end && t.end <= (y.duration_seconds || 1e9), `timestamps[${i}] start<end<=duration 정수`);
-    need(t.label && len(t.label) <= 20, `timestamps[${i}].label 20자 이내`);
-    if (i > 0) need(t.start >= y.timestamps[i - 1].start, `timestamps 시간순`);
-  });
+  if (g.youtube != null) {
+    const y = g.youtube || {};
+    need(/^[A-Za-z0-9_-]{11}$/.test(y.video_id || ""), `youtube.video_id 11자`);
+    need(y.title && y.channel && /^\d{4}-\d{2}-\d{2}$/.test(y.publish_date || ""), `youtube.title/channel/publish_date`);
+    need(Number.isInteger(y.duration_seconds) && y.duration_seconds >= 60, `youtube.duration_seconds 60 이상(쇼츠 제외)`);
+    need(Number.isInteger(y.view_count), `youtube.view_count 정수`);
+    need(Array.isArray(y.timestamps) && y.timestamps.length >= 3 && y.timestamps.length <= 6, `youtube.timestamps 3~6개`);
+    (y.timestamps || []).forEach((t, i) => {
+      need(Number.isInteger(t.start) && Number.isInteger(t.end) && t.start < t.end && t.end <= (y.duration_seconds || 1e9), `timestamps[${i}] start<end<=duration 정수`);
+      need(t.label && len(t.label) <= 20, `timestamps[${i}].label 20자 이내`);
+      if (i > 0) need(t.start >= y.timestamps[i - 1].start, `timestamps 시간순`);
+    });
+  }
   const f = g.flow || {};
   need(Array.isArray(f.stages) && f.stages.length === 4, `flow.stages 정확히 4개`);
   (f.stages || []).forEach((s, i) => {

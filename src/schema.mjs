@@ -42,7 +42,7 @@ export function guideGraph(g, ctx) {
     description: g.summary,
     image: { '@type': 'ImageObject', url: flowImg, width: 1200, height: 630 },
     totalTime: isoDuration(g.estimated_minutes),
-    estimatedCost: { '@type': 'MonetaryAmount', currency: 'KRW', value: String(g.material_cost_est) },
+    ...(g.material_cost_est != null ? { estimatedCost: { '@type': 'MonetaryAmount', currency: 'KRW', value: String(g.material_cost_est) } } : {}),
     supply: (g.materials || []).map((m) => ({ '@type': 'HowToSupply', name: m.spec ? `${m.name} (${m.spec})` : m.name })),
     tool: (g.tools || []).map((m) => ({ '@type': 'HowToTool', name: m.spec ? `${m.name} (${m.spec})` : m.name })),
     step: g.steps.map((s, i) => ({

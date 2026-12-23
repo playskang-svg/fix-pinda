@@ -77,6 +77,7 @@ function header(path) {
     ['/category/insulation', '단열·방풍'],
     ['/category/bathroom', '욕실·배관'],
     ['/category/electric', '전기·조명'],
+    ['/category/living', '생활·살림'],
   ];
   const utilNav = [
     ['/phase/d-7-empty', '이사 전 공실'],

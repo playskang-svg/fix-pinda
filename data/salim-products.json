@@ -13,7 +13,9 @@
       "coupang_url": "https://link.coupang.com/a/jGkiaPIsDY",
       "desc": "니트 어깨 보풀 정리용",
       "image": "https://thumbnail10.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/489027555375394-c847365d-ce52-429b-8d27-e734d1a55990.jpg",
-      "name": "보풀제거기"
+      "name": "보풀제거기",
+      "guide": "knit-lint-remover-guide",
+      "guide_label": "니트 보풀 제거 가이드 보기"
     },
     {
       "added_at": "2026-12-21",
