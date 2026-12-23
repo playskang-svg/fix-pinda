@@ -5438,5 +5438,15 @@
   "guides": [
    "washing-machine-faucet"
   ]
+ },
+ "보풀제거기": {
+  "title": "보풀제거기 (살림핀다 소개 상품)",
+  "image": "https://thumbnail10.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/489027555375394-c847365d-ce52-429b-8d27-e734d1a55990.jpg",
+  "short_link": "https://link.coupang.com/a/jGkiaPIsDY",
+  "partner_id": "AF8819972",
+  "reused_from": "data/salim-products.json 보풀제거기 카드 기존 링크 재사용 (새 발급 없음)",
+  "guides": [
+   "knit-lint-remover-guide"
+  ]
  }
 }

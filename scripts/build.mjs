@@ -37,7 +37,8 @@ async function copyDir(src, dst) {
   }
 }
 
-const REQUIRED = ['slug', 'keyword', 'h1', 'category', 'moving_phase', 'difficulty', 'estimated_minutes', 'scope', 'material_cost_est', 'pro_cost', 'summary', 'steps', 'flow'];
+// material_cost_est·pro_cost는 선택: 생활·살림처럼 업체 견적·재료비 수치를 지어내지 않는 가이드는 비울 수 있다
+const REQUIRED = ['slug', 'keyword', 'h1', 'category', 'moving_phase', 'difficulty', 'estimated_minutes', 'scope', 'summary', 'steps', 'flow'];
 
 async function main() {
   const kw = await readJson(P('content/keywords.json'));
@@ -207,7 +208,7 @@ async function main() {
   const rssItems = [...guides].sort((a, b) => (b._updated > a._updated ? 1 : -1)).map((g) => `<item><title>${esc(g.h1)}</title><link>${SITE.url}/guide/${g.slug}</link><guid isPermaLink="true">${SITE.url}/guide/${g.slug}</guid><description>${esc(g.summary)}</description><category>${esc(cats[g.category].name)}</category><pubDate>${new Date(g._published).toUTCString()}</pubDate></item>`).join('\n');
   await write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${SITE.name}</title><link>${SITE.url}/</link><atom:link href="${SITE.url}/rss.xml" rel="self" type="application/rss+xml"/><description>${esc(SITE.description)}</description><language>ko</language><lastBuildDate>${new Date(lastGuide + 'T00:00:00Z').toUTCString()}</lastBuildDate><image><url>${SITE.url}/img/logo-512.png</url><title>${SITE.name}</title><link>${SITE.url}/</link></image>\n${rssItems}\n</channel></rss>\n`);
   await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /partner/inbox\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
-  await write('llms.txt', `# ${SITE.name} (${SITE.host})\n\n> ${SITE.description}\n\n## 분야\n${Object.entries(cats).map(([k, c]) => `- [${c.name}](${SITE.url}/category/${k}): ${c.desc}`).join('\n')}\n\n## 가이드\n${guides.map((g) => `- [${g.h1}](${SITE.url}/guide/${g.slug}): 난이도 ${g.difficulty}/5, 약 ${g.estimated_minutes}분, 셀프 재료비 약 ${g.material_cost_est}원, 업체 ${g.pro_cost.min}~${g.pro_cost.max}원`).join('\n')}${qa.length ? `\n\n## 설치 Q&A (많이 묻는 질문에 짧게 답한 페이지)\n${qa.filter((q) => q._index).map((q) => `- [${q.question}](${SITE.url}/qa/${q.slug}): ${q.answer.replace(/\s+/g, ' ')}`).join('\n')}` : ''}\n\n## 살림 상품\n- [살림핀다 소개 상품](${SITE.url}/salim): 곰팡이 젤·모헤어 문풍지·결로 물흡수 테이프 등 소개 상품과 관련 가이드\n\n## 운영\n- 소개·작성 기준: ${SITE.url}/about\n- 제휴 문의: ${SITE.url}/partner\n`);
+  await write('llms.txt', `# ${SITE.name} (${SITE.host})\n\n> ${SITE.description}\n\n## 분야\n${Object.entries(cats).map(([k, c]) => `- [${c.name}](${SITE.url}/category/${k}): ${c.desc}`).join('\n')}\n\n## 가이드\n${guides.map((g) => `- [${g.h1}](${SITE.url}/guide/${g.slug}): 난이도 ${g.difficulty}/5, 약 ${g.estimated_minutes}분${g.material_cost_est != null ? `, 셀프 재료비 약 ${g.material_cost_est}원` : ''}${g.pro_cost ? `, 업체 ${g.pro_cost.min}~${g.pro_cost.max}원` : ''}`).join('\n')}${qa.length ? `\n\n## 설치 Q&A (많이 묻는 질문에 짧게 답한 페이지)\n${qa.filter((q) => q._index).map((q) => `- [${q.question}](${SITE.url}/qa/${q.slug}): ${q.answer.replace(/\s+/g, ' ')}`).join('\n')}` : ''}\n\n## 살림 상품\n- [살림핀다 소개 상품](${SITE.url}/salim): 곰팡이 젤·모헤어 문풍지·결로 물흡수 테이프 등 소개 상품과 관련 가이드\n\n## 운영\n- 소개·작성 기준: ${SITE.url}/about\n- 제휴 문의: ${SITE.url}/partner\n`);
 
   // 이미지용 SVG(렌더는 scripts/render-images.js 가 브라우저 canvas 로 PNG 변환)
   const svgDir = P('build', 'svg');

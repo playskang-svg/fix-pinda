@@ -26,6 +26,13 @@ export const CAT_MEDIA = {
     short: '전기·조명',
     stack: ['/img/cards/electric.webp', '/img/cards/doorlock.webp', '/img/cards/aircon.webp'],
   },
+  living: {
+    // 생성 일러스트(실제 사용 장면 아님). 원본은 .b64 텍스트로 보관하고 빌드 때 webp로 푼다
+    photo: '/img/cards/knit-lint-remover-guide.webp',
+    bg: '#fdf3e7',
+    short: '생활·살림',
+    stack: ['/img/cards/knit-lint-remover-guide.webp'],
+  },
 };
 
 // 이사 시점별 카드 이미지
@@ -74,6 +81,8 @@ export const SERVICE_MEDIA_BY_LOCAL = {
 
 // 한국 아파트 집수리 실사 사진 50편 1:1 매핑 (기존 실사 22장 + 제미나이 나노바나나3 28장)
 const GUIDE_LOCAL_PHOTO = {
+  // 생활·살림 (생성 일러스트, 실제 사용 장면 아님)
+  'knit-lint-remover-guide': '/img/cards/knit-lint-remover-guide.webp',
   // 창호·채광 (15편)
   'window-screen-mesh-replace': '/img/cards/screen.webp',
   'roll-screen-install': '/img/cards/roll-screen-install.webp',
