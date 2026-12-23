@@ -3,7 +3,7 @@ import { EmailMessage } from 'cloudflare:email';
 import { REDIRECTS, OLD_SERVICES, BUILD, AREA_CITY, LOCAL_PAGES, GUIDE_SVC } from './generated.js';
 
 const HOST = 'fix.pinda.kr';
-const NEW_CATS = ['window', 'insulation', 'bathroom', 'electric'];
+const NEW_CATS = ['window', 'insulation', 'bathroom', 'electric', 'living'];
 const SEC = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
