@@ -2,6 +2,41 @@
   "_comment": "살림핀다 소개 상품 목록. 새 상품은 products 맨 위에 추가하거나 added_at을 최신 날짜로 적으면 자동으로 최상단에 옵니다. coupang_url에 실제 쿠팡 파트너스 제휴 링크를 넣어야 카드가 활성화됩니다. 링크가 비어 있으면 '링크 준비 중'으로 비활성 표시됩니다. image는 상품 이미지 주소(없으면 빈칸). guide에 가이드 slug를 적으면 상품 아래 관련 가이드 링크가 붙습니다.",
   "products": [
     {
+      "added_at": "2026-12-31",
+      "coupang_url": "https://link.coupang.com/a/jVGgsxQbBs",
+      "desc": "냉장고·수납장 회전 정리용",
+      "image": "",
+      "name": "회전 트레이"
+    },
+    {
+      "added_at": "2026-12-30",
+      "coupang_url": "https://link.coupang.com/a/jVGgnJfNZI",
+      "desc": "욕실 앞 물흡수 발매트",
+      "image": "",
+      "name": "규조토 발매트"
+    },
+    {
+      "added_at": "2026-12-29",
+      "coupang_url": "https://link.coupang.com/a/jVGgkrZnDo",
+      "desc": "이불·의류 부피 줄이는 압축팩",
+      "image": "",
+      "name": "이불 압축팩"
+    },
+    {
+      "added_at": "2026-12-28",
+      "coupang_url": "https://link.coupang.com/a/jVGggTyw5k",
+      "desc": "젖은 신발 건조용",
+      "image": "",
+      "name": "신발 건조기"
+    },
+    {
+      "added_at": "2026-12-27",
+      "coupang_url": "https://link.coupang.com/a/jVGgdTO1Jc",
+      "desc": "싱크대 물튀김 방지용",
+      "image": "",
+      "name": "싱크대 물막이"
+    },
+    {
       "added_at": "2026-12-24",
       "coupang_url": "https://link.coupang.com/a/jKrdylG8Ye",
       "desc": "변기 누런 물선 요석 테두리용 젤형",
